@@ -1,0 +1,12 @@
+# Danh mục ngày nghỉ lễ giao dịch chứng khoán Việt Nam (HOSE/HNX)
+# NGUỒN SỰ THẬT: Phải được điền từ Thông báo nghỉ lễ chính thức của Sở Giao dịch Chứng khoán.
+# TUYỆT ĐỐI KHÔNG để AI tự sinh từ trí nhớ.
+# Định dạng: Danh sách các ngày ISO YYYY-MM-DD.
+
+holidays:
+  # Ví dụ mẫu:
+  # - "2026-01-01"  # Tết Dương lịch
+  # - "2026-04-26"  # Giỗ Tổ Hùng Vương
+  # - "2026-04-30"  # Giải phóng miền Nam
+  # - "2026-05-01"  # Quốc tế Lao động
+  # - "2026-09-02"  # Quốc khánh

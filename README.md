@@ -1,8 +1,8 @@
 # Stock Monitor
 
-Ứng dụng nghiên cứu những biến động khác thường của giá và khối lượng cổ phiếu trên nến5 phút. Chọn mã, phát lại phiên giao dịch và xem tín hiệu trên biểu đồ.
+Ứng dụng theo dõi và nghiên cứu những biến động khác thường của giá và khối lượng cổ phiếu trên nến 5 phút. Hỗ trợ cả **Live Monitor (biểu đồ HOSE chuẩn Vietstock / TradingView)** và **Replay phiên giao dịch**.
 
-## Chạy demo
+## Chạy demo Replay
 
 Cần Windows x64 và Python 3.12. Mở PowerShell:
 
@@ -17,13 +17,35 @@ py -3.12 -m venv .venv
 
 Mở **http://127.0.0.1:8515**. Những lần sau chỉ cần chạy lệnh cuối. Demo tự dừng sau 60 phút; `Ctrl+C` để dừng sớm, hoặc thêm `--port 8516` nếu cổng đang bận.
 
-Bản trên GitHub chạy bằng dữ liệu giả lập đi kèm. Không cần tài khoản hay API dữ liệu. Dữ liệu thị trường và model đã huấn luyện không nằm trong repo.
+## Chạy Live Monitor & Biểu đồ HOSE (Realtime / Replay Feed)
+
+Để chạy giao diện theo dõi trực tiếp chuẩn HOSE (TradingView Lightweight Charts, bảng giá Trần/Sàn/Tham chiếu, sổ lệnh 3 mức giá, 12 dạng biểu đồ và 36 mã HOSE):
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-live.txt
+$env:PYTHONPATH = "src"
+.venv/Scripts/python.exe -m stock_monitor.live.main --mode replay --simulate-feed --sim-interval 1.5 --host 127.0.0.1 --port 8001
+```
+
+Mở **http://127.0.0.1:8001/monitor** (hoặc **http://127.0.0.1:8001/replay** cho Replay Workbench).
+
+Nếu muốn dùng kèm giao diện hợp nhất Streamlit nối tới Live Engine ở trên:
+
+```powershell
+$env:STOCK_MONITOR_API_URL = "http://127.0.0.1:8001"
+.venv/Scripts/streamlit.exe run app.py --server.port 8501
+```
+
+Mở **http://localhost:8501**.
+
+Bản trên GitHub chạy bằng dữ liệu giả lập / mô phỏng đi kèm. Không cần tài khoản hay API dữ liệu. Dữ liệu thị trường thật và trọng số model đã huấn luyện không nằm trong repo công khai.
 
 ## Có gì trong ứng dụng?
 
-- Biểu đồ đường/nến và khối lượng; chuyển loại biểu đồ ngay trên màn hình.
-- Replay mượt: phát, tạm dừng, bước từng nến hoặc kéo thời điểm xem.
-- Tách biến động theo quy tắc khỏi tín hiệu mô hình; xem chi tiết và xuất CSV.
+- **Live Monitor & Biểu đồ HOSE (`src/stock_monitor/live/`, `web/research-workbench-replay/public/monitor.html`)**: Giao diện TradingView Lightweight Charts chạy offline hoàn toàn, hỗ trợ zoom/pan, 12 dạng biểu đồ (Nến, Nến Hollow, Hình Thanh, Các cột, Đường thẳng, Đường bậc, Vùng, Vùng HLC, Đường cơ sở, Đỉnh-Đáy, Heikin Ashi), bảng giá HOSE Trần/Sàn/Tham chiếu, sổ lệnh 3 mức giá và cảnh báo realtime cho danh mục 36 mã HOSE.
+- **Replay mượt**: phát, tạm dừng, bước từng nến hoặc kéo thời điểm xem trên biểu đồ đường/nến và khối lượng.
+- **Tách biến động theo quy tắc khỏi tín hiệu mô hình**: xem chi tiết cửa sổ 6 nến, điểm anomaly và xuất CSV.
+- **Tích hợp Streamlit (`app.py`, `app_upgrade.py`)**: nhúng Live Monitor, Replay Workbench, Phân tích Live và Nghiên cứu lịch sử trên cùng một ứng dụng.
 - Khi có bộ dữ liệu/model local hợp lệ: so sánh Robust z-score, Isolation Forest, LSTM Autoencoder và mô hình GRU học bối cảnh trước nến hiện tại.
 - Trên máy nghiên cứu: theo dõi thêm VNM, ACB, TCB, MBB, SSI. Chọn **Lịch sử 5 mã · GRU6** để xem mô hình riêng đã huấn luyện cho nhóm này; ngày 01/10 ở nguồn lịch sử cũ vẫn chỉ có giá cho 5 mã mới.
 

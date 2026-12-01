@@ -29,7 +29,137 @@ def load_models(path, scoring_path, artifact_key):
     return frozen_model_resources(path, scoring_path)
 
 
-st.set_page_config(page_title="Giám sát bất thường cổ phiếu", layout="wide")
+import streamlit.components.v1 as components
+
+st.set_page_config(
+    page_title="Stock Monitor — Theo dõi & Replay",
+    page_icon="📈",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+api_url = os.environ.get("STOCK_MONITOR_API_URL", "http://127.0.0.1:8000")
+
+tab_param = st.query_params.get("tab", "monitor")
+tab_map = {
+    "monitor": "⚡ Theo dõi Trực tiếp (Live Monitor)",
+    "replay": "🎬 Replay Lịch sử (Replay Workbench)",
+    "analytics": "📊 Phân tích Chuyên sâu (Streamlit Live)",
+    "research": "🔬 Nghiên cứu Lịch sử (Offline Research)",
+}
+reverse_tab_map = {v: k for k, v in tab_map.items()}
+
+tab_options = list(tab_map.values())
+default_selection = tab_map.get(tab_param, tab_options[0])
+
+st.markdown(
+    """
+    <style>
+    header[data-testid="stHeader"] {
+        display: none !important;
+    }
+    footer {
+        display: none !important;
+    }
+    #MainMenu {
+        display: none !important;
+    }
+    .block-container {
+        padding-top: 0.4rem !important;
+        padding-bottom: 0rem !important;
+        padding-left: 0.6rem !important;
+        padding-right: 0.6rem !important;
+        max-width: 100% !important;
+    }
+    .top-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #146f64;
+        background: #edf6f3;
+        padding: 5px 12px;
+        border-radius: 9999px;
+    }
+    .top-status-badge .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #146f64;
+        animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+        0% { transform: scale(0.95); opacity: 0.8; }
+        50% { transform: scale(1.2); opacity: 1; }
+        100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    iframe {
+        width: 100% !important;
+        height: calc(100vh - 72px) !important;
+        min-height: 840px;
+        border: none !important;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+col_brand, col_nav, col_status = st.columns([2.6, 5.2, 2.2], vertical_alignment="center")
+
+with col_brand:
+    st.markdown(
+        """
+        <div style="display:flex;align-items:center;gap:10px;">
+            <svg style="width:28px;height:28px;flex-shrink:0;" viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#146f64"/><path d="M8 24V12l10 9 10-9v12" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="28" cy="9" r="2.5" fill="#f27023"/></svg>
+            <span style="font-size:18px;font-weight:750;color:#111827;white-space:nowrap;">Stock Monitor</span>
+            <span style="font-size:11px;color:#146f64;background:#edf6f3;padding:2px 7px;border-radius:6px;font-weight:700;">REALTIME</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with col_nav:
+    chosen_tab = st.segmented_control(
+        "Chức năng",
+        tab_options,
+        default=default_selection,
+        label_visibility="collapsed",
+        key="app_tab_selector",
+    )
+    if chosen_tab and reverse_tab_map.get(chosen_tab) != tab_param:
+        st.query_params["tab"] = reverse_tab_map[chosen_tab]
+
+with col_status:
+    st.markdown(
+        f"""
+        <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;">
+            <div class="top-status-badge"><span class="dot"></span><span>Trực tiếp · 8000</span></div>
+            <a href="{api_url}/monitor" target="_blank" style="font-size:12px;color:#146f64;text-decoration:none;font-weight:600;padding:4px 8px;border:1px solid #146f64;border-radius:6px;white-space:nowrap;">↗ Tab riêng</a>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+def render_iframe(url: str):
+    if hasattr(st, "iframe"):
+        st.iframe(url, height=900, width="stretch")
+    else:
+        components.iframe(url, height=900, scrolling=True)
+
+if chosen_tab == "⚡ Theo dõi Trực tiếp (Live Monitor)":
+    render_iframe(f"{api_url}/monitor")
+    st.stop()
+elif chosen_tab == "🎬 Replay Lịch sử (Replay Workbench)":
+    render_iframe(f"{api_url}/replay")
+    st.stop()
+elif chosen_tab == "📊 Phân tích Chuyên sâu (Streamlit Live)":
+    from stock_monitor.live.dashboard.app_live import render_live_dashboard
+    render_live_dashboard()
+    st.stop()
+
 st.title("Giám sát bất thường cổ phiếu 5 phút")
 st.caption("Bản nghiên cứu local — score và phân vị ngưỡng không phải xác suất bất thường hay khuyến nghị giao dịch.")
 

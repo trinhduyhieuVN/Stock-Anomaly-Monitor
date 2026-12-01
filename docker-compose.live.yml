@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stock_monitor_engine
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - STOCK_MONITOR_API_TOKEN=${STOCK_MONITOR_API_TOKEN:-}
+      - STOCK_MONITOR_TELEGRAM_TOKEN=${STOCK_MONITOR_TELEGRAM_TOKEN:-}
+      - STOCK_MONITOR_TELEGRAM_CHAT_ID=${STOCK_MONITOR_TELEGRAM_CHAT_ID:-}
+      - STOCK_MONITOR_DEADMAN_URL=${STOCK_MONITOR_DEADMAN_URL:-}
+    volumes:
+      - ./.local/live:/app/.local/live
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stock_monitor_dashboard
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      - LIVE_API_URL=http://engine:8000
+    entrypoint: ["streamlit", "run", "src/stock_monitor/live/dashboard/app_live.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    depends_on:
+      - engine
+
+  # Stage B service: Redis is ONLY enabled when explicitly specifying `--profile stage-b`
+  redis:
+    image: redis:7-alpine
+    container_name: stock_monitor_redis
+    profiles:
+      - stage-b
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+
+volumes:
+  redis_data:

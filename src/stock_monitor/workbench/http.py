@@ -9,7 +9,9 @@ from stock_monitor.io import DataContractError
 from stock_monitor.upgrade.journal import JournalConflict
 
 STATIC = {'/': ('index.html', 'text/html; charset=utf-8'), '/style.css': ('style.css', 'text/css; charset=utf-8'),
-          '/app.js': ('app.js', 'text/javascript; charset=utf-8')}
+          '/app.js': ('app.js', 'text/javascript; charset=utf-8'),
+          '/lightweight-charts.standalone.production.js': ('lightweight-charts.standalone.production.js',
+                                                           'text/javascript; charset=utf-8')}
 
 
 def parse_scope(query):

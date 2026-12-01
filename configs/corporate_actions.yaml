@@ -1,0 +1,11 @@
+# Danh mục sự kiện quyền doanh nghiệp và tạm ngừng giao dịch (Halt/Ex-rights)
+# Dùng để gắn nhãn corporate_action_flag và cách ly cửa sổ dữ liệu.
+# NGUỒN SỰ THẬT: Phải được điền từ Thông báo của Sở Giao dịch hoặc Công ty đại chúng.
+# TUYỆT ĐỐI KHÔNG để AI tự đoán.
+
+corporate_actions:
+  # Ví dụ mẫu:
+  # - symbol: "FPT"
+  #   date: "2026-06-15"
+  #   event_type: "ex_dividend"  # ex_dividend | stock_split | halt
+  #   description: "Ngày GDKHQ trả cổ tức đợt 1/2026"

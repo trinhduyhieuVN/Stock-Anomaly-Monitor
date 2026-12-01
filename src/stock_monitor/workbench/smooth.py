@@ -161,15 +161,44 @@ def make_server(service, port=8514):
                     return self.reply(200, (public / name).read_bytes(), mime)
                 if url.path == '/ui-copy.js' and not url.query:
                     return self.reply(200, (public / 'ui-copy.js').read_bytes(), 'text/javascript; charset=utf-8')
-                if url.path == '/api/monitor' and not url.query:
-                    from stock_monitor.near_realtime import read_projection
-                    return self.reply(200, read_projection(service.root))
-                if url.path == '/api/monitor/gru6' and not url.query:
-                    from stock_monitor.research.short_ui import read_candidate_projection
-                    return self.reply(200, read_candidate_projection(service.root))
+                if url.path == '/api/monitor':
+                    try:
+                        import urllib.request, json
+                        query_str = f"?{url.query}" if url.query else ""
+                        with urllib.request.urlopen(f'http://127.0.0.1:8000/api/monitor{query_str}', timeout=0.5) as live_resp:
+                            return self.reply(200, json.loads(live_resp.read().decode('utf-8')))
+                    except Exception:
+                        pass
+                    if not url.query:
+                        from stock_monitor.near_realtime import read_projection
+                        return self.reply(200, read_projection(service.root))
+                if url.path == '/api/monitor/gru6':
+                    try:
+                        import urllib.request, json
+                        query_str = f"?{url.query}" if url.query else ""
+                        with urllib.request.urlopen(f'http://127.0.0.1:8000/api/monitor/gru6{query_str}', timeout=0.5) as live_resp:
+                            return self.reply(200, json.loads(live_resp.read().decode('utf-8')))
+                    except Exception:
+                        pass
+                    if not url.query:
+                        from stock_monitor.research.short_ui import read_candidate_projection
+                        return self.reply(200, read_candidate_projection(service.root))
+                if url.path == '/api/monitor/quotes':
+                    try:
+                        import urllib.request, json
+                        with urllib.request.urlopen('http://127.0.0.1:8000/api/monitor/quotes', timeout=0.5) as live_resp:
+                            return self.reply(200, json.loads(live_resp.read().decode('utf-8')))
+                    except Exception:
+                        return self.reply(200, {})
                 if url.path in STATIC and not url.query:
                     name, mime = STATIC[url.path]
                     return self.reply(200, (public / name).read_bytes(), mime)
+                if url.path.startswith('/logos/') and not url.query:
+                    logo_name = url.path.split('/')[-1]
+                    target = public / 'logos' / logo_name
+                    if target.is_file():
+                        mime = 'image/svg+xml' if target.suffix == '.svg' else 'image/png'
+                        return self.reply(200, target.read_bytes(), mime)
                 if url.path in LOGOS and not url.query:
                     name, mime = LOGOS[url.path]
                     return self.reply(200, (public / 'logos' / name).read_bytes(), mime)

@@ -60,7 +60,11 @@ except (OSError, ValueError, KeyError, TypeError, DataContractError, sqlite3.Err
 
 symbol = st.sidebar.selectbox("Mã cổ phiếu", ["FPT", "HPG", "VCB"], key="v2_symbol")
 session_id = st.sidebar.selectbox("Phiên tổng hợp", bundle["sessions"], key="v2_session")
-mode = st.sidebar.radio("Chế độ xem", ["Replay tại T", "Rà soát hiện tại"], index=1, key="v2_mode")
+mode = st.sidebar.radio("Chế độ xem", ["Replay tại T", "Rà soát hiện tại", "Trực tiếp (Live Realtime)"], index=1, key="v2_mode")
+if mode == "Trực tiếp (Live Realtime)":
+    from stock_monitor.live.dashboard.app_live import render_live_dashboard
+    render_live_dashboard()
+    st.stop()
 st.sidebar.caption("Rà soát hiện tại: xem toàn phiên có sẵn. Replay tại T: chỉ xem dữ liệu đã đến trước T.")
 timeline = sorted({row["available_at"] for row in bundle["rows"] if row["symbol"] == symbol and row["session_id"] == session_id}, key=utc_time)
 context_key = (bundle["key"], symbol, session_id)

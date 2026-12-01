@@ -9,10 +9,11 @@ try{const saved=localStorage.getItem('stock-monitor.chart-type');if(['line','can
 const number = (v,d=2) => v==null||!Number.isFinite(Number(v)) ? "Chưa có" : Number(v).toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
 const time = stamp => new Date(stamp).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"});
 const knownTime = stamp => new Date(stamp).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",second:"2-digit"});
-const names = {FPT:"Công nghệ",HPG:"Thép",VCB:"Ngân hàng"};
-const companyNames={FPT:'Tập đoàn FPT',HPG:'Tập đoàn Hòa Phát',VCB:'Vietcombank'};
+const names = {FPT:"Công nghệ",HPG:"Thép",VCB:"Ngân hàng",SSI:"Chứng khoán",VNM:"Sữa & Thực phẩm",ACB:"Ngân hàng",TCB:"Ngân hàng",MBB:"Ngân hàng",VIC:"Bất động sản",VHM:"Bất động sản",VRE:"Bán lẻ",MSN:"Tiêu dùng",MWG:"Bán lẻ",VPB:"Ngân hàng",STB:"Ngân hàng",CTG:"Ngân hàng",BID:"Ngân hàng",GAS:"Dầu khí",HDB:"Ngân hàng",TPB:"Ngân hàng",PLX:"Xăng dầu",POW:"Điện lực",VJC:"Hàng không",SAB:"Bia & Đồ uống",BVH:"Bảo hiểm",GVR:"Cao su",BCM:"Khu công nghiệp",SSB:"Ngân hàng",VIB:"Ngân hàng",SHB:"Ngân hàng",VND:"Chứng khoán",DGC:"Hóa chất",PVD:"Dầu khí",PVS:"Dầu khí",KDH:"Bất động sản"};
+const companyNames={FPT:"Tập đoàn FPT",SSI:"Chứng khoán SSI",HPG:"Tập đoàn Hòa Phát",VCB:"Vietcombank",VNM:"Vinamilk",ACB:"Ngân hàng Á Châu",TCB:"Techcombank",MBB:"MBBank",VIC:"Tập đoàn Vingroup",VHM:"Vinhomes",VRE:"Vincom Retail",MSN:"Masan Group",MWG:"Thế Giới Di Động",VPB:"VPBank",STB:"Sacombank",CTG:"VietinBank",BID:"BIDV",GAS:"PV GAS",HDB:"HDBank",TPB:"TPBank",PLX:"Petrolimex",POW:"PV Power",VJC:"VietJet Air",SAB:"Sabeco",BVH:"Bảo Việt",GVR:"Cao su Việt Nam",BCM:"Becamex IDC",SSB:"SeABank",VIB:"Ngân hàng VIB",SHB:"Ngân hàng SHB",VND:"VNDIRECT",DGC:"Hóa chất Đức Giang",PVD:"PV Drilling",PVS:"PTSC",KDH:"Nhà Khang Điền"};
 const companyLogos={FPT:'/logos/FPT.svg',HPG:'/logos/HPG.png',VCB:'/logos/VCB.png'};
-function logo(symbol){if(!companyLogos[symbol])return document.createDocumentFragment();const el=document.createElement('img');el.className='company-logo';el.width=64;el.height=36;el.alt='Logo '+companyNames[symbol];el.src=companyLogos[symbol];el.addEventListener('error',()=>{el.hidden=true;});return el;}
+Object.keys(companyNames).forEach(s=>{if(!companyLogos[s])companyLogos[s]=`/logos/${s}.png`;});
+function logo(symbol){if(!companyLogos[symbol])return document.createDocumentFragment();const el=document.createElement('img');el.className='company-logo';el.width=36;el.height=22;el.alt='Logo '+companyNames[symbol];el.src=companyLogos[symbol];el.addEventListener('error',()=>{el.hidden=true;});return el;}
 const kinds = UI.decisions;
 function paragraphs(target,lines){target.replaceChildren();lines.filter(Boolean).forEach(line=>{const p=document.createElement("p");p.textContent=line;target.append(p);});}
 function options(target,rows,value){target.replaceChildren();rows.forEach(([name,v])=>{const o=document.createElement("option");o.value=v;o.textContent=name;target.append(o);});if(rows.some(r=>r[1]===value))target.value=value;}
@@ -141,14 +142,30 @@ function setMode(mode){state.mode=mode;$("observations-tab").setAttribute('aria-
   if(state.data){renderEvents();renderDetails();renderChart(false);maybeSyncModel();}}
 function renderSymbols(){const data=state.data,target=$("symbols"),search=$("search").value.trim().toUpperCase();target.replaceChildren();const symbols=state.catalog.sources[data.source].symbols;$("symbol-count").textContent=symbols.length+" mã";
   symbols.filter(s=>s.includes(search)).forEach(s=>{const button=document.createElement('button');button.className='symbol';button.dataset.symbol=s;button.setAttribute('aria-pressed',String(s===data.symbol));button.setAttribute('aria-label','Xem mã '+s);const source=state.catalog.sources[data.source],priceOnly=source.price_only_symbols?.includes(s);button.disabled=!!priceOnly&&!source.price_only_sessions[s]?.includes(data.session);
-    const top=document.createElement('span');top.className='symbol-top';const strong=document.createElement('strong');strong.textContent=s;const value=document.createElement('span');value.className='symbol-price';top.append(logo(s),strong,value);
-    const bottom=document.createElement('span');bottom.className='symbol-bottom';const name=document.createElement('span');name.textContent=priceOnly?'Chỉ xem giá':names[s]||s;const delta=document.createElement('span');delta.className='symbol-delta';bottom.append(name,delta);
-    const spark=svgElement('svg',{class:'quote-spark',viewBox:'0 0 150 56','aria-hidden':'true'}),defs=svgElement('defs'),gradient=svgElement('linearGradient',{id:'quote-fill-'+s,x1:0,y1:0,x2:0,y2:1});gradient.append(svgElement('stop',{offset:0,'stop-color':'currentColor','stop-opacity':.22}),svgElement('stop',{offset:1,'stop-color':'currentColor','stop-opacity':0}));defs.append(gradient);spark.append(defs,svgElement('path',{class:'spark-area',fill:'url(#quote-fill-'+s+')'}),svgElement('path',{class:'spark-line'}),svgElement('circle',{r:3}));const stamp=document.createElement('span');stamp.className='symbol-time';
-    button.append(top,bottom,spark,stamp);button.addEventListener('click',async()=>{state.symbol=s;await load();if(state.data?.symbol===s)target.querySelector('[data-symbol="'+s+'"]')?.focus();});target.append(button);});$("no-symbols").hidden=target.childElementCount>0;updateSymbolQuote();}
+    const top=document.createElement('div');top.className='symbol-top';
+    const idWrap=document.createElement('div');idWrap.className='symbol-identity';
+    const strong=document.createElement('strong');strong.textContent=s;
+    idWrap.append(logo(s),strong);
+    const value=document.createElement('span');value.className='symbol-price';value.textContent='Chưa có';
+    top.append(idWrap,value);
+
+    const bottom=document.createElement('div');bottom.className='symbol-bottom';
+    const metaWrap=document.createElement('div');metaWrap.className='symbol-meta';
+    const name=document.createElement('span');name.className='symbol-name';name.textContent=priceOnly?'Chỉ xem giá':names[s]||s;
+    const stamp=document.createElement('span');stamp.className='symbol-time';stamp.textContent='Chưa có nến tại T';
+    metaWrap.append(name,stamp);
+
+    const trendWrap=document.createElement('div');trendWrap.className='symbol-trend';
+    const delta=document.createElement('span');delta.className='symbol-delta';
+    const spark=svgElement('svg',{class:'quote-spark',viewBox:'0 0 150 56','aria-hidden':'true'}),defs=svgElement('defs'),gradient=svgElement('linearGradient',{id:'quote-fill-'+s,x1:0,y1:0,x2:0,y2:1});gradient.append(svgElement('stop',{offset:0,'stop-color':'currentColor','stop-opacity':.22}),svgElement('stop',{offset:1,'stop-color':'currentColor','stop-opacity':0}));defs.append(gradient);spark.append(defs,svgElement('path',{class:'spark-area',fill:'url(#quote-fill-'+s+')'}),svgElement('path',{class:'spark-line'}),svgElement('circle',{r:3}));
+    trendWrap.append(delta,spark);
+    bottom.append(metaWrap,trendWrap);
+
+    button.append(top,bottom);button.addEventListener('click',async()=>{state.symbol=s;await load();if(state.data?.symbol===s)target.querySelector('[data-symbol="'+s+'"]')?.focus();});target.append(button);});$("no-symbols").hidden=target.childElementCount>0;updateSymbolQuote();}
 function updateSymbolQuote(){if(!state.data)return;const cutoff=state.data.as_of;
   $("symbols").querySelectorAll('.symbol').forEach(button=>{const frame=frameAt(state.peerTapes.get(button.dataset.symbol),cutoff),rows=frame?.bars||[],p=button.querySelector('.symbol-price'),d=button.querySelector('.symbol-delta'),stamp=button.querySelector('.symbol-time'),spark=button.querySelector('.quote-spark'),path=spark.querySelector('.spark-line'),area=spark.querySelector('.spark-area'),dot=spark.querySelector('circle');
     button.dataset.asOf=frame?.as_of||'';if(!rows.length){delete button.dataset.quote;delete button.dataset.visibleBars;p.textContent='Chưa có';d.textContent='';stamp.textContent='Chưa có nến đã biết tại T';path.setAttribute('d','');area.setAttribute('d','');dot.setAttribute('visibility','hidden');return;}
-    const last=rows.at(-1),change=rows[0].open?(last.close/rows[0].open-1)*100:null;p.textContent=number(last.close);d.textContent=change==null?'Chưa có':(change>=0?'+':'')+number(change)+'%';d.className='symbol-delta '+(change>=0?'positive':'negative');stamp.textContent='Đến '+time(last.timestamp);button.dataset.quote=String(last.close);button.dataset.visibleBars=String(rows.length);
+    const last=rows.at(-1),change=rows[0].open?(last.close/rows[0].open-1)*100:null;const rawClose=last.close;const displayPrice=rawClose>1000?rawClose/1000:rawClose;p.textContent=number(displayPrice);d.textContent=change==null?'Chưa có':(change>=0?'+':'')+number(change)+'%';d.className='symbol-delta '+(change>=0?'positive':'negative');stamp.textContent='Đến '+time(last.timestamp);button.dataset.quote=String(last.close);button.dataset.visibleBars=String(rows.length);
     const values=rows.map(b=>b.close),low=Math.min(...values),high=Math.max(...values),range=Math.max(high-low,.001),x=i=>3+144*i/Math.max(rows.length-1,1),y=b=>46-38*(b.close-low)/range;
     path.setAttribute('d',rows.map((b,i)=>(i&&sameSegment(rows[i-1],b)?'L':'M')+x(i)+' '+y(b)).join(' '));area.setAttribute('d',areaPath(rows,x,y,54));spark.style.color=change>=0?'var(--up)':'var(--down)';dot.setAttribute('cx',String(x(rows.length-1)));dot.setAttribute('cy',String(y(last)));dot.setAttribute('visibility',rows.length===1?'visible':'hidden');
   });$("quote-status").textContent=state.peerErrors.length?'Chưa đọc được '+state.peerErrors.join(', ')+'. Không dùng giá của phiên trước.':'';}

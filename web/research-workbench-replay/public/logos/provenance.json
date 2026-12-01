@@ -1,0 +1,251 @@
+{
+  "kind": "official_brand_identifiers",
+  "assets": [
+    {
+      "symbol": "FPT",
+      "local_name": "FPT.svg",
+      "bytes": 1905,
+      "mime": "image/svg+xml",
+      "source": "official_direct"
+    },
+    {
+      "symbol": "SSI",
+      "local_name": "SSI.png",
+      "bytes": 10094,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "HPG",
+      "local_name": "HPG.png",
+      "bytes": 4874,
+      "mime": "image/png",
+      "source": "official_direct"
+    },
+    {
+      "symbol": "VCB",
+      "local_name": "VCB.png",
+      "bytes": 4407,
+      "mime": "image/png",
+      "source": "official_direct"
+    },
+    {
+      "symbol": "VNM",
+      "local_name": "VNM.png",
+      "bytes": 10962,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "ACB",
+      "local_name": "ACB.png",
+      "bytes": 1905,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "TCB",
+      "local_name": "TCB.png",
+      "bytes": 9895,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "MBB",
+      "local_name": "MBB.png",
+      "bytes": 13989,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VIC",
+      "local_name": "VIC.png",
+      "bytes": 17602,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VHM",
+      "local_name": "VHM.png",
+      "bytes": 13369,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VRE",
+      "local_name": "VRE.png",
+      "bytes": 13046,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "MSN",
+      "local_name": "MSN.png",
+      "bytes": 7446,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "MWG",
+      "local_name": "MWG.png",
+      "bytes": 13762,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VPB",
+      "local_name": "VPB.png",
+      "bytes": 11211,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "STB",
+      "local_name": "STB.png",
+      "bytes": 12488,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "CTG",
+      "local_name": "CTG.png",
+      "bytes": 12346,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "BID",
+      "local_name": "BID.png",
+      "bytes": 22537,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "GAS",
+      "local_name": "GAS.png",
+      "bytes": 8646,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "HDB",
+      "local_name": "HDB.png",
+      "bytes": 15905,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "TPB",
+      "local_name": "TPB.png",
+      "bytes": 17940,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "PLX",
+      "local_name": "PLX.png",
+      "bytes": 16464,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "POW",
+      "local_name": "POW.png",
+      "bytes": 10304,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VJC",
+      "local_name": "VJC.png",
+      "bytes": 1342,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "SAB",
+      "local_name": "SAB.png",
+      "bytes": 12439,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "BVH",
+      "local_name": "BVH.png",
+      "bytes": 17586,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "GVR",
+      "local_name": "GVR.png",
+      "bytes": 10931,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "BCM",
+      "local_name": "BCM.png",
+      "bytes": 10237,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "SSB",
+      "local_name": "SSB.png",
+      "bytes": 16115,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VIB",
+      "local_name": "VIB.png",
+      "bytes": 8693,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "SHB",
+      "local_name": "SHB.png",
+      "bytes": 12187,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "VND",
+      "local_name": "VND.png",
+      "bytes": 18565,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "DGC",
+      "local_name": "DGC.png",
+      "bytes": 13296,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "PVD",
+      "local_name": "PVD.png",
+      "bytes": 12187,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "PVS",
+      "local_name": "PVS.png",
+      "bytes": 5444,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    },
+    {
+      "symbol": "KDH",
+      "local_name": "KDH.png",
+      "bytes": 11898,
+      "mime": "image/png",
+      "source": "https://cdn.simplize.vn"
+    }
+  ],
+  "use": "Local research identification only; no affiliation implied; no redistribution license inferred"
+}

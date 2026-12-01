@@ -1,0 +1,53 @@
+# Default Configuration for Live Streaming Monitor (Production-Ready v2)
+# Committed configuration. NEVER put secrets (API keys, BOT tokens) in this file.
+
+symbols:
+  - FPT
+  - HPG
+  - VCB
+  - VNM
+  - ACB
+  - TCB
+  - MBB
+  - SSI
+
+sessions:
+  - id: morning
+    name: Khớp lệnh liên tục sáng
+    start: "09:15"
+    end: "11:30"
+  - id: afternoon
+    name: Khớp lệnh liên tục chiều
+    start: "13:00"
+    end: "14:30"
+
+# Note on non-continuous auctions (excluded from 5m bars per CONTRACT.md):
+# ATO: 09:00 - 09:15
+# Lunch Break: 11:30 - 13:00
+# ATC: 14:30 - 14:45
+# Put-Through: 14:45 - 15:00
+
+grace_seconds: 10.0
+heartbeat_seconds: 30.0
+reconnect_backoff_max_seconds: 30.0
+context_policy: "intraday_reset"  # No bridging across lunch break or across days
+
+perf_budget:
+  per_symbol_ms_p95: 50.0
+  batch8_ms_p95: 300.0
+  batch30_ms_p95: 500.0
+  internal_latency_s_p95: 1.5
+
+alert_policy:
+  dedupe_cooldown_bars: 3
+  shadow_mode: true
+  min_quality_status: "ok"
+
+network:
+  host: "127.0.0.1"
+  port: 8000
+
+storage:
+  storage_dir: ".local/live"
+  db_path: ".local/live/live.db"
+  tape_dir: ".local/live/tape"
