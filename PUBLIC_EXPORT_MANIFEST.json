@@ -507,8 +507,8 @@
     },
     {
       "path": "src/stock_monitor/research/frozen_density.py",
-      "sha256": "c34678141af1abbb89b9ba7649daa97e2f033317952956f6351c42944fe8d4e7",
-      "bytes": 3084
+      "sha256": "d00475e9120938e9efbc36c197d9ed593957a323e633382a95881f2ca1070f80",
+      "bytes": 3163
     },
     {
       "path": "src/stock_monitor/research/history.py",
