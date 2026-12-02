@@ -1,11 +1,14 @@
 "use strict";
+(window.StockMonitorWorkspace?.ready ?? Promise.resolve()).then(() => {
+const workspaceProfile = window.StockMonitorWorkspace;
+const chartPreferenceKey = workspaceProfile?.storageKey("stock-monitor.chart-type") ?? "stock-monitor.chart-type";
 const UI=window.StockMonitorUI;
 const $ = id => document.getElementById(id);
 const state = {catalog:null,tape:null,data:null,frame:0,selected:0,playing:false,timer:null,
   generation:0,abort:null,modelAbort:null,modelCache:new Map(),backend:null,modelKey:null,
   modelError:null,modelPending:false,modelTimer:null,mode:"observations",paint:0,animation:0,
   chartType:"line",viewLimit:0,hover:null,peerTapes:new Map(),peerCache:new Map(),peerErrors:[]};
-try{const saved=localStorage.getItem('stock-monitor.chart-type');if(['line','candles'].includes(saved))state.chartType=saved;}catch{}
+try{const saved=localStorage.getItem(chartPreferenceKey);if(['line','candles'].includes(saved))state.chartType=saved;}catch{}
 const number = (v,d=2) => v==null||!Number.isFinite(Number(v)) ? "Chưa có" : Number(v).toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
 const time = stamp => new Date(stamp).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"});
 const knownTime = stamp => new Date(stamp).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -23,7 +26,7 @@ function scope(){const f=state.tape.frames[state.frame];return {...tapeScope(),r
 function scopeKey(){return query(scope());}
 function stop(sync=true){clearTimeout(state.timer);state.timer=null;state.playing=false;$("play").textContent="Phát Replay";if(sync)maybeSyncModel();}
 async function request(path,opts={}){const response=await fetch(path,opts);const data=await response.json();if(!response.ok)throw Error(data.error||"Máy chủ local chưa sẵn sàng.");return data;}
-function sourceControls(){const source=state.catalog.sources[$("source").value];options($("session"),source.sessions.map(v=>[source.session_labels?.[v]||UI.date(v),v]),source.default_session||($("source").value==="synthetic"?"2025-02-03":source.sessions.at(-1)));options($("model"),Object.entries(source.models).map(([label,v])=>[UI.modelLabel(v,label),v]));state.symbol=source.symbols[0]||"FPT";}
+function sourceControls(){const source=state.catalog.sources[$("source").value];options($("session"),source.sessions.map(v=>[source.session_labels?.[v]||UI.date(v),v]),source.default_session||($("source").value==="synthetic"?"2025-02-03":source.sessions.at(-1)));options($("model"),Object.entries(source.models).map(([label,v])=>[UI.modelLabel(v,label),v]));const desired = state.symbol || workspaceProfile?.rememberedSymbol(); state.symbol=source.symbols.includes(desired) ? desired : source.symbols[0]||"FPT";}
 function invalidateModel(){clearTimeout(state.modelTimer);state.modelTimer=null;state.modelAbort?.abort();state.modelAbort=null;state.modelKey=null;state.backend=null;state.modelError=null;state.modelPending=false;}
 async function load(){
   stop(false);invalidateModel();state.modelCache.clear();state.tape=null;state.data=null;state.hover=null;state.peerTapes.clear();state.peerErrors=[];$("chart-tooltip").hidden=true;
@@ -161,7 +164,7 @@ function renderSymbols(){const data=state.data,target=$("symbols"),search=$("sea
     trendWrap.append(delta,spark);
     bottom.append(metaWrap,trendWrap);
 
-    button.append(top,bottom);button.addEventListener('click',async()=>{state.symbol=s;await load();if(state.data?.symbol===s)target.querySelector('[data-symbol="'+s+'"]')?.focus();});target.append(button);});$("no-symbols").hidden=target.childElementCount>0;updateSymbolQuote();}
+    button.append(top,bottom);button.addEventListener('click',async()=>{state.symbol=s;workspaceProfile?.rememberSymbol(s);await load();if(state.data?.symbol===s)target.querySelector('[data-symbol="'+s+'"]')?.focus();});target.append(button);});$("no-symbols").hidden=target.childElementCount>0;updateSymbolQuote();}
 function updateSymbolQuote(){if(!state.data)return;const cutoff=state.data.as_of;
   $("symbols").querySelectorAll('.symbol').forEach(button=>{const frame=frameAt(state.peerTapes.get(button.dataset.symbol),cutoff),rows=frame?.bars||[],p=button.querySelector('.symbol-price'),d=button.querySelector('.symbol-delta'),stamp=button.querySelector('.symbol-time'),spark=button.querySelector('.quote-spark'),path=spark.querySelector('.spark-line'),area=spark.querySelector('.spark-area'),dot=spark.querySelector('circle');
     button.dataset.asOf=frame?.as_of||'';if(!rows.length){delete button.dataset.quote;delete button.dataset.visibleBars;p.textContent='Chưa có';d.textContent='';stamp.textContent='Chưa có nến đã biết tại T';path.setAttribute('d','');area.setAttribute('d','');dot.setAttribute('visibility','hidden');return;}
@@ -193,7 +196,7 @@ function play(){if(!state.tape)return;if(state.playing){stop();renderModel();ret
 const svgElement=(name,attrs={},text)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',name);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el;};
 const chartView={svg:null,candles:new Map(),ticks:new Map(),grids:[],labels:[],positions:[]};
 function setChartType(type){if(!['line','candles'].includes(type))throw Error('Loại biểu đồ không hợp lệ');state.chartType=type;
-  try{localStorage.setItem('stock-monitor.chart-type',type);}catch{}if(state.data)renderChart(false);}
+  try{localStorage.setItem(chartPreferenceKey,type);}catch{}if(state.data)renderChart(false);}
 function setChartWindow(limit){chartWindow(0,0,limit);state.viewLimit=limit;state.hover=null;if(state.data)renderChart(false);}
 function updateChartTooltip(){const tip=$("chart-tooltip"),i=state.hover??state.selected,b=state.data?.bars[i],pos=chartView.positions[i];if(!b||!pos){tip.hidden=true;return;}
   tip.hidden=false;tip.replaceChildren();const stamp=document.createElement('span'),price=document.createElement('strong');stamp.textContent=time(b.timestamp);price.textContent='Đóng '+number(b.close);tip.append(stamp,price);
@@ -253,9 +256,10 @@ $("back").addEventListener('click',()=>setFrame(state.frame-1));$("next").addEve
 $("select-prev").addEventListener('click',()=>select(state.selected-1));$("select-next").addEventListener('click',()=>select(state.selected+1));$("search").addEventListener('input',()=>state.data&&renderSymbols());
 for(const id of ['method-info','forecast-info'])$(id).addEventListener('toggle',maybeSyncModel);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop(false);if(state.data){renderModel();renderEvents();}}else maybeSyncModel();});let measuredWidth=0;new ResizeObserver(entries=>{const w=entries[0].contentRect.width;if(w!==measuredWidth){measuredWidth=w;if(state.data)requestAnimationFrame(()=>renderChart(false));}}).observe($("chart"));
-async function start(){try{state.catalog=await request('/api/catalog',{signal:AbortSignal.timeout(60000)});for(const o of $("source").options)o.disabled=!state.catalog.sources[o.value].available;if(!state.catalog.sources.synthetic.available)$("source").value='historical';sourceControls();await load();}catch(e){$("loading").hidden=true;$("error").hidden=false;$("error-copy").textContent='Không kết nối được máy chủ local: '+e.message;$("workbench").setAttribute('aria-busy','false');}}
+async function start(){try{state.catalog=await request('/api/catalog',{signal:AbortSignal.timeout(60000)});for(const o of $("source").options)o.disabled=!state.catalog.sources[o.value].available;if(!state.catalog.sources.synthetic.available)$("source").value='historical';const desired=workspaceProfile?.rememberedSymbol();const initial=Array.from($("source").options).find(option=>!option.disabled&&state.catalog.sources[option.value].symbols.includes(desired));if(initial)$("source").value=initial.value;sourceControls();await load();}catch(e){$("loading").hidden=true;$("error").hidden=false;$("error-copy").textContent='Không kết nối được máy chủ: '+e.message;$("workbench").setAttribute('aria-busy','false');}}
 // Move the same node rather than copying prices or changing the data/replay scope.
 const compactWatchlist=matchMedia('(max-width:720px)');
 function placeWatchlist(){const list=$("watchlist"),host=$(compactWatchlist.matches?'mobile-watchlist-host':'sidebar-watchlist-host');if(list.parentElement!==host){const focus=list.contains(document.activeElement)?document.activeElement:null;host.append(list);focus?.focus({preventScroll:true});}}
 compactWatchlist.addEventListener('change',placeWatchlist);placeWatchlist();
 start();
+});

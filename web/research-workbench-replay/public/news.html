@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Bản tin Stock Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="replay-wide news-page">
+<a class="skip" href="#tin-tuc">Đến danh sách tin</a>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Điều hướng ứng dụng">
+    <a class="brand" href="/replay">
+      <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10"/><path d="M8 24V12l10 9 10-9v12"/><circle cx="28" cy="9" r="2"/></svg>
+      <span>Stock Monitor</span>
+    </a>
+    <nav class="main-nav" aria-label="Nội dung nghiên cứu">
+      <a href="/" data-workspace-replay-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg>Replay</a>
+      <a href="/news" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8m-8 4h5"/></svg>Tin tức</a>
+    </nav>
+  </aside>
+
+  <main class="workspace news-main">
+    <div class="news-index" id="tin-tuc" tabindex="-1">
+      <header class="news-heading">
+        <h1 id="news-heading">Bản tin Stock Monitor</h1>
+        <p>Tin chọn lọc về vận hành thị trường và giám sát giao dịch.</p>
+      </header>
+      <fieldset class="news-filters">
+        <legend class="sr-only">Lọc theo chủ đề</legend>
+        <label><input class="sr-only" type="radio" name="news-topic" id="news-filter-all" checked><span>Tất cả</span></label>
+        <label><input class="sr-only" type="radio" name="news-topic" id="news-filter-market"><span>Vận hành</span></label>
+        <label><input class="sr-only" type="radio" name="news-topic" id="news-filter-surveillance"><span>Giám sát</span></label>
+      </fieldset>
+
+      <ul class="news-stories" role="list" aria-label="Bài viết">
+        <li class="news-teaser news-feature" data-news-topic="market">
+          <a href="#tin-krx" aria-labelledby="tin-krx-teaser">
+            <h2 id="tin-krx-teaser">Ngày đầu vận&nbsp;hành hệ thống KRX</h2>
+            <p>Hệ thống KRX đưa nền tảng công nghệ dùng chung vào vận hành trên thị trường chứng khoán Việt Nam.</p>
+            <div class="news-teaser-footer">
+              <div class="news-meta"><span>Vận hành thị trường</span><time datetime="2025-05-05">05/05/2025</time></div>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </div>
+          </a>
+        </li>
+        <li class="news-teaser" data-news-topic="surveillance">
+          <a href="#tin-nasdaq-ai-2025" aria-labelledby="tin-nasdaq-ai-2025-teaser">
+            <h2 id="tin-nasdaq-ai-2025-teaser">AI hỗ trợ phát hiện và rà soát giao dịch bất thường</h2>
+            <p>Các công cụ mới hỗ trợ phát hiện giao dịch đáng chú ý và ưu tiên hồ sơ cần rà soát.</p>
+            <div class="news-teaser-footer">
+              <div class="news-meta"><span>Giám sát giao dịch</span><time datetime="2025-10-16">16/10/2025</time></div>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </div>
+          </a>
+        </li>
+        <li class="news-teaser" data-news-topic="surveillance">
+          <a href="#tin-giam-sat-hose-2024" aria-labelledby="tin-giam-sat-hose-2024-teaser">
+            <h2 id="tin-giam-sat-hose-2024-teaser">Nhìn lại công tác giám sát giao dịch năm 2024</h2>
+            <p>Báo cáo thường niên trình bày cách theo dõi giao dịch, đối chiếu công bố thông tin và xử lý dấu hiệu vi phạm.</p>
+            <div class="news-teaser-footer">
+              <div class="news-meta"><span>Giám sát giao dịch</span><time datetime="2024">Kỳ báo cáo 2024</time></div>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </div>
+          </a>
+        </li>
+        <li class="news-teaser" data-news-topic="surveillance">
+          <a href="#tin-nasdaq-ai-2019" aria-labelledby="tin-nasdaq-ai-2019-teaser">
+            <h2 id="tin-nasdaq-ai-2019-teaser">Ứng dụng học sâu trong giám sát cổ phiếu Mỹ</h2>
+            <p>Học sâu và học chuyển giao hỗ trợ chuyên viên nhận diện mẫu giao dịch bất thường.</p>
+            <div class="news-teaser-footer">
+              <div class="news-meta"><span>Giám sát giao dịch</span><time datetime="2019-11-07">07/11/2019</time></div>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <article class="news-reader" id="tin-krx" aria-labelledby="tin-krx-heading" tabindex="-1">
+      <a class="news-back" href="#tin-tuc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Danh sách tin</a>
+      <header class="news-reader-heading">
+        <h1 id="tin-krx-heading">Ngày đầu vận hành hệ thống KRX</h1>
+        <div class="news-meta"><span>Vận hành thị trường</span><time datetime="2025-05-05">05/05/2025</time></div>
+      </header>
+      <div class="news-prose">
+        <p class="news-lead">Sáng 05/05/2025, hệ thống KRX bắt đầu vận hành lúc 9 giờ. Việc chuyển đổi có sự tham gia của nhà thầu KRX, HOSE, HNX, VSDC và các thành viên thị trường.</p>
+        <h2>Các đơn vị phối hợp thế nào trong phiên đầu?</h2>
+        <p>HOSE cho biết kết nối hoạt động ổn định theo đánh giá ban đầu của nhà thầu và các đơn vị vận hành. Hai công ty chứng khoán liên hệ trong đầu phiên sáng để đối chiếu dữ liệu và được hỗ trợ xử lý trong phiên.</p>
+        <p>Sau phiên đầu, các đơn vị sẽ tiếp tục theo dõi hoạt động của hệ thống và phối hợp với thành viên thị trường trong giai đoạn chuyển tiếp. Với KRX, HOSE đặt mục tiêu dùng chung một nền tảng công nghệ và tạo điều kiện triển khai thêm các sản phẩm giao dịch.</p>
+      </div>
+      <footer class="news-attribution">Nguồn <cite>Thông tin báo chí của HOSE về ngày đầu vận hành hệ thống công nghệ thông tin mới, 05/05/2025.</cite></footer>
+    </article>
+
+    <article class="news-reader" id="tin-nasdaq-ai-2025" aria-labelledby="tin-nasdaq-ai-2025-heading" tabindex="-1">
+      <a class="news-back" href="#tin-tuc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Danh sách tin</a>
+      <header class="news-reader-heading">
+        <h1 id="tin-nasdaq-ai-2025-heading">AI hỗ trợ phát hiện và rà soát giao dịch bất thường</h1>
+        <div class="news-meta"><span>Công nghệ giám sát</span><time datetime="2025-10-16">16/10/2025</time></div>
+      </header>
+      <div class="news-prose">
+        <p class="news-lead">Nasdaq giới thiệu bộ công cụ AI hỗ trợ đội ngũ giám sát từ khâu phát hiện hoạt động đáng chú ý đến khâu rà soát hồ sơ. Các tính năng mới nối tiếp công cụ dùng để sàng lọc cảnh báo và chọn trường hợp cần xem kỹ.</p>
+        <h2>Kết quả thử nghiệm được đo như thế nào?</h2>
+        <p>Nasdaq thử nghiệm cùng Cơ quan Thị trường Vốn Ả Rập Xê Út trong tám tháng. Nhóm dự án dùng dữ liệu lịch sử để kiểm tra khả năng nhận diện các giai đoạn giao dịch có dấu hiệu liên quan đến hành vi đẩy giá rồi bán ra.</p>
+        <p>Theo Nasdaq, công cụ tìm được 80% số trường hợp thuộc dạng này trong mẫu lịch sử của thử nghiệm. Phạm vi của kết quả là nhóm hành vi và bộ dữ liệu đã chọn cho thử nghiệm.</p>
+      </div>
+      <footer class="news-attribution">Nguồn <cite>Nasdaq, thông cáo về các tính năng AI mới của nền tảng giám sát, 16/10/2025.</cite></footer>
+    </article>
+
+    <article class="news-reader" id="tin-giam-sat-hose-2024" aria-labelledby="tin-giam-sat-hose-2024-heading" tabindex="-1">
+      <a class="news-back" href="#tin-tuc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Danh sách tin</a>
+      <header class="news-reader-heading">
+        <h1 id="tin-giam-sat-hose-2024-heading">Nhìn lại công tác giám sát giao dịch năm 2024</h1>
+        <div class="news-meta"><span>Giám sát giao dịch</span><time datetime="2024">Kỳ báo cáo 2024</time></div>
+      </header>
+      <div class="news-prose">
+        <p class="news-lead">Trong báo cáo thường niên 2024, HOSE mô tả việc theo dõi diễn biến giao dịch, nhận diện trường hợp có dấu hiệu vi phạm và báo cáo lên cơ quan có thẩm quyền.</p>
+        <h2>Công bố thông tin là một phần của giám sát</h2>
+        <p>HOSE phối hợp với VSDC để kiểm tra việc báo cáo và công bố thông tin trước giao dịch của người nội bộ và người có liên quan. Việc đối chiếu công bố thông tin giúp các đơn vị giám sát bổ sung bối cảnh khi rà soát giao dịch.</p>
+        <p>Trong vai trò giám sát tuyến hai, HOSE phối hợp với công ty chứng khoán, VSDC, Sở Giao dịch Chứng khoán Việt Nam và Ủy ban Chứng khoán Nhà nước. Báo cáo cũng nêu việc tăng ứng dụng công nghệ và đào tạo nhân sự cho công tác này.</p>
+      </div>
+      <footer class="news-attribution">Nguồn <cite>HOSE, Báo cáo thường niên 2024, phần Nghiệp vụ giám sát.</cite></footer>
+    </article>
+
+    <article class="news-reader" id="tin-nasdaq-ai-2019" aria-labelledby="tin-nasdaq-ai-2019-heading" tabindex="-1">
+      <a class="news-back" href="#tin-tuc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Danh sách tin</a>
+      <header class="news-reader-heading">
+        <h1 id="tin-nasdaq-ai-2019-heading">Ứng dụng học sâu trong giám sát cổ phiếu Mỹ</h1>
+        <div class="news-meta"><span>Công nghệ giám sát</span><time datetime="2019-11-07">07/11/2019</time></div>
+      </header>
+      <div class="news-prose">
+        <p class="news-lead">Tháng 11/2019, Nasdaq công bố đưa AI vào hệ thống giám sát giao dịch trên thị trường cổ phiếu của mình tại Mỹ. Công cụ hỗ trợ nhóm phân tích nhận diện các mẫu khó phát hiện trong dữ liệu giao dịch.</p>
+        <h2>Mô hình và chuyên viên phối hợp ra sao?</h2>
+        <p>Học sâu giúp hệ thống tìm mối quan hệ trong nhiều biến giao dịch. Học chuyển giao giúp tái sử dụng phần mô hình đã học để phát triển mô hình cho bối cảnh khác.</p>
+        <p>Chuyên viên giám sát có thể gắn nhãn và phản hồi các trường hợp được hệ thống nêu ra, nhất là khi dạng hành vi đó có ít ví dụ. Phản hồi này hỗ trợ cải thiện mô hình, còn chuyên viên dùng dữ liệu và chứng cứ để tiếp tục rà soát.</p>
+      </div>
+      <footer class="news-attribution">Nguồn <cite>Nasdaq, thông cáo về triển khai AI trong giám sát giao dịch cổ phiếu Mỹ, 07/11/2019.</cite></footer>
+    </article>
+  </main>
+</div>
+</body>
+</html>

@@ -16,6 +16,11 @@
       "bytes": 237
     },
     {
+      "path": ".python-version",
+      "sha256": "f01d748a75eb195e6fd73201279bfb23f09036ddd360eb3e9ff40ef042acbc8a",
+      "bytes": 8
+    },
+    {
       "path": "Dockerfile",
       "sha256": "d40e78745e92483cfa401c9ef5bf900b4f92f0b2c3fa517cac9671831793d5e7",
       "bytes": 1314
@@ -134,6 +139,11 @@
       "path": "requirements-lock.txt",
       "sha256": "a338604b24b1ef4ece08276ba259ea6fea8bba9a7365a8324b5c30beabb1e76e",
       "bytes": 966
+    },
+    {
+      "path": "requirements-render.txt",
+      "sha256": "1b7e0badc2b7caf1d728ad1362a270568af8c99faab856a353d4f65d9f4e6efa",
+      "bytes": 155
     },
     {
       "path": "requirements.txt",
@@ -434,6 +444,11 @@
       "path": "src/stock_monitor/providers.py",
       "sha256": "0d5a1fccca918e3441c5920e2450bab560704ee75088011f245b9d5381dd1406",
       "bytes": 11012
+    },
+    {
+      "path": "src/stock_monitor/public_demo.py",
+      "sha256": "970d9ab65d43bf670e132f660d2d7297ef0e00d2fc6db8dd5fbca7f0e14feb01",
+      "bytes": 3417
     },
     {
       "path": "src/stock_monitor/realtime.py",
@@ -937,13 +952,13 @@
     },
     {
       "path": "web/research-workbench-replay/public/app.js",
-      "sha256": "2719b85d6bc88b6c9c18334cca34a284d84a3d4bbd5fe181110715cbff2f08f1",
-      "bytes": 44712
+      "sha256": "c709f4214e8d9d2e8b1a193835b32f0bd09799e39fb38aca4f892b09cc09b7fd",
+      "bytes": 45321
     },
     {
       "path": "web/research-workbench-replay/public/index.html",
-      "sha256": "27b267b2c1a8732d386dd02081f91be022eae128308ef72c8d22b4521c1efd9c",
-      "bytes": 10057
+      "sha256": "059533e95b1afdcdce7b905dd7543d100f251df06a96c302a518355b125713c3",
+      "bytes": 9982
     },
     {
       "path": "web/research-workbench-replay/public/lightweight-charts.standalone.production.js",
@@ -1311,14 +1326,19 @@
       "bytes": 143030
     },
     {
+      "path": "web/research-workbench-replay/public/news.html",
+      "sha256": "2bdf2c9aeae754927adaad88353b6858ef03a3772991fc92ff6ea9e14e94c78b",
+      "bytes": 11793
+    },
+    {
       "path": "web/research-workbench-replay/public/style.css",
-      "sha256": "01e06a1b83e8fae32d55240ac3954591b96779cb16701269272fbf1f29e37578",
-      "bytes": 64815
+      "sha256": "22f51861f83d51b3b32b1b9a817a0b3e038c3a8125269d0ebf413cc9ab217d4b",
+      "bytes": 77145
     },
     {
       "path": "web/research-workbench-replay/public/ui-copy.js",
-      "sha256": "c4b382a8af1b8cd533cdbe22e55a4970577f7ce25156b5efc55b87e2681029c0",
-      "bytes": 7069
+      "sha256": "280443be337de4d6f6cbc9d1ea653e2867ba3014553ece0fcb3ebef98cc25653",
+      "bytes": 7116
     }
   ],
   "excluded": [

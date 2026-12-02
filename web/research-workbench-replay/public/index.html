@@ -12,9 +12,9 @@
     <a class="brand" href="/" aria-label="Stock Monitor, về đầu phiên"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10"/><path d="M8 24V12l10 9 10-9v12"/><circle cx="28" cy="9" r="2"/></svg><span>Stock Monitor</span></a>
     <div class="session-panel"><span>Phiên đang xem</span><strong id="session-date">Chưa chọn phiên</strong><span id="session-clock">Nến 5 phút · Replay</span></div>
     <nav class="main-nav" aria-label="Nội dung nghiên cứu">
-      <a href="/monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Theo dõi</a>
       <a id="nav-overview" href="#chart-heading" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Replay</a>
       <a id="nav-signals" href="#events-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Tín hiệu mô hình</a>
+      <a href="/news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8m-8 4h5"/></svg>Tin tức</a>
     </nav>
     <div id="sidebar-watchlist-host">
       <section id="watchlist" class="watchlist" aria-labelledby="watchlist-heading" hidden>
@@ -23,7 +23,7 @@
         <p id="quote-status" class="quote-status" role="status"></p>
       </section>
     </div>
-    <div class="sidebar-bottom"><span class="local-dot" aria-hidden="true"></span>Chỉ trên máy này</div>
+    <div class="sidebar-bottom"><span class="local-dot" aria-hidden="true"></span>Bản demo công khai</div>
   </aside>
   <div class="workspace">
     <header class="topbar">
@@ -31,7 +31,7 @@
       <span class="workspace-name">Replay</span>
     </header>
     <div class="controls">
-      <label>Nguồn dữ liệu<select id="source"><option value="synthetic">Dữ liệu giả lập</option><option value="historical">Dữ liệu lịch sử</option><option value="watchlist">Lịch sử 5 mã · GRU6</option></select></label>
+      <label>Nguồn dữ liệu<select id="source"><option value="synthetic">Dữ liệu giả lập</option></select></label>
       <label>Phiên<select id="session"></select></label>
       <label>Mô hình<select id="model"></select></label>
     </div>

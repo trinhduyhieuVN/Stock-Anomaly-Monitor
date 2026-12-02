@@ -51,7 +51,8 @@ const StockMonitorUI=(()=>{
       READY_FOR_SCORE:["Nến sẵn sàng","Chưa có kết quả chấm mô hình."],WAITING_FIRST_CLOSED_BAR:["Đang chờ nến đóng","Chưa có nến đủ điều kiện để chấm."]};
     if(["AI_READY","SCORED_OFFLINE","SCORED_LIVE_CANDIDATE"].includes(value.state)){
       const count=Array.isArray(value.events)?value.events.length:0;
-      return ["Đã chấm dữ liệu",count?`${value.symbol||"Mã đang xem"} · phiên ${date(value.calendar_date)} · ${count} kết quả ban đầu`:"Chưa có kết quả ban đầu trong lần đọc này."];
+      if (!count) return ["Chưa có cảnh báo", "Lần đọc này chưa trả về cảnh báo của mô hình."];
+      return ["Cảnh báo của mô hình", `${value.symbol||"Mã đang xem"} · phiên ${date(value.calendar_date)} · ${count} cảnh báo`];
     }
     return messages[value.state]||["Trạng thái chưa xác minh","Chọn Làm mới để kiểm tra lại dữ liệu."];
   }
