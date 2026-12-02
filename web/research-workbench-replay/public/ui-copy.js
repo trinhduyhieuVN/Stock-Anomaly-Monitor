@@ -7,7 +7,7 @@ const StockMonitorUI=(()=>{
     ai_point_only:"GRU12 · chỉ từng nến",ai_zero_forecast:"GRU12 · dự báo mốc 0",gru6:"GRU6 · thử nghiệm từng nến"});
   const decisions=Object.freeze({point:"Nến cần xem lại",collective:"Đoạn cần xem lại",normal:"Không vượt ngưỡng",
     insufficient_data:"Chưa đủ dữ liệu",alert:"Nến cần xem lại",budget_suppressed:"Đã đạt giới hạn cảnh báo",insufficient_reference:"Thiếu mẫu đối chiếu"});
-  const sources=Object.freeze({SYNTHETIC:"Dữ liệu giả lập",HISTORICAL_REPLAY:"Dữ liệu lịch sử",
+  const sources=Object.freeze({MARKET_PRICES:"Giá thị trường",SYNTHETIC:"Dữ liệu giả lập",HISTORICAL_REPLAY:"Dữ liệu lịch sử",
     OFFLINE_RECEIPT_REHEARSAL:"Dữ liệu đã lưu",RECEIVED_MARKET_DATA:"Dữ liệu vừa nhận",NO_SESSION:"Chưa có dữ liệu"});
   function sourceName(mode){return sources[mode]||"Nguồn chưa xác minh";}
   function sourceStatus(mode){
@@ -28,7 +28,7 @@ const StockMonitorUI=(()=>{
     return count(calls)?`${calls} lần gọi nguồn`:"Chưa có thông tin lượt nhận";
   }
   function monitorState(value){
-    const messages={NOT_STARTED:["Chưa có dữ liệu","Chọn Replay để xem dữ liệu đã có."],
+    const messages={MARKET_PRICES:["Giá thị trường","Biểu đồ hiển thị nến của phiên gần nhất. Mô hình nghiên cứu chưa được triển khai cho nguồn này."],NOT_STARTED:["Chưa có dữ liệu","Chọn Replay để xem dữ liệu đã có."],
       LOADING:["Đang đọc dữ liệu","Đang kiểm tra kết quả của mô hình đã chọn."],
       INSUFFICIENT_HISTORY:["Chưa đủ dữ liệu để chấm","Các nến hiện có chưa tạo được cửa sổ hợp lệ cho mô hình đã chọn."],
       BLOCKED_UNKNOWN_CALENDAR:["Chưa xác minh lịch phiên",`Chưa thể nhận thêm dữ liệu cho ngày ${date(value.calendar_date)}.`],

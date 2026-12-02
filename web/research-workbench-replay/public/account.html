@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stock Monitor — Tài khoản</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/supabase.js"></script><script defer src="/workspace-profile.js"></script>
+</head>
+<body class="account-page">
+  <main class="account-shell">
+    <header class="account-intro">
+      <a class="brand" href="/monitor">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10"/><path d="M8 24V12l10 9 10-9v12"/><circle cx="28" cy="9" r="2"/></svg>
+        <span>Stock Monitor</span>
+      </a>
+      <div class="account-intro-copy">
+        <h2>Theo dõi giao dịch bất thường</h2>
+        <p>Xem biến động giá và khối lượng, phát lại từng phiên và rà soát tín hiệu mô hình.</p>
+      </div>
+    </header>
+    <div class="account-content">
+      <p id="account-progress" role="status">Đang kiểm tra phiên đăng nhập…</p>
+      <div id="account-error" class="account-error" role="alert" hidden></div>
+
+      <p id="account-notice" role="status" hidden>Kiểm tra email và mở liên kết xác nhận trong trình duyệt này để hoàn tất đăng ký.</p>
+      <section class="account-panel" id="account-credentials" aria-labelledby="account-heading" hidden>
+        <h1 id="account-heading" tabindex="-1">Đăng nhập</h1>
+        <p class="account-description">Chọn cách đăng nhập để lưu chế độ sử dụng của bạn.</p>
+        <a id="account-google" class="account-google" href="/account" hidden>
+          <img src="/logos/google-g.png" width="18" height="18" alt="">
+          <span>Tiếp tục với Google</span>
+        </a>
+        <p class="account-divider">Hoặc dùng email</p>
+        <form id="account-auth-form" class="account-form">
+          <div class="account-field">
+            <label for="account-username">Email</label>
+            <input id="account-username" name="email" type="email" required maxlength="254" autocomplete="username" autocapitalize="off" spellcheck="false">
+            <small id="account-username-rule" hidden>Dùng địa chỉ email bạn có thể nhận thư xác nhận.</small>
+          </div>
+          <div class="account-field">
+            <label for="account-password">Mật khẩu</label>
+            <input id="account-password" name="password" type="password" required maxlength="128" autocomplete="current-password">
+            <small id="account-password-rule" hidden>Dùng ít nhất 12 ký tự.</small>
+          </div>
+          <button class="primary" type="submit" id="account-submit">Đăng nhập</button>
+        </form>
+        <div class="account-links">
+          <button type="button" id="account-auth-toggle">Tạo tài khoản</button>
+          <a href="/monitor">Tiếp tục với tư cách khách</a>
+        </div>
+      </section>
+
+      <section class="account-panel" id="account-preferences" aria-labelledby="account-mode-heading" hidden>
+        <p class="account-identity" id="account-display-name"></p>
+        <h1 id="account-mode-heading" tabindex="-1">Bạn muốn dùng Stock Monitor để làm gì?</h1>
+        <p class="account-description">Bạn có thể đổi chế độ từ menu tài khoản.</p>
+        <form id="account-mode-form">
+          <fieldset class="account-mode-list">
+            <legend class="sr-only">Chế độ sử dụng</legend>
+            <label class="account-choice">
+              <input type="radio" name="mode" value="observer" required>
+              <span><strong>Quan sát thị trường</strong><small>Xem các mã đáng chú ý và biểu đồ giá, khối lượng.</small></span>
+            </label>
+            <label class="account-choice">
+              <input type="radio" name="mode" value="investor" required>
+              <span><strong>Theo dõi danh mục</strong><small>Theo dõi mã đã lưu và đọc lý do tín hiệu của từng mã.</small></span>
+            </label>
+            <label class="account-choice">
+              <input type="radio" name="mode" value="research" required>
+              <span><strong>Nghiên cứu &amp; Replay</strong><small>Phát lại từng phiên, xem ngưỡng mô hình và rà soát tín hiệu.</small></span>
+            </label>
+          </fieldset>
+          <div class="account-actions">
+            <button class="primary" type="submit">Lưu và mở</button>
+            <button class="quiet" type="button" id="account-logout">Đăng xuất</button>
+          </div>
+        </form>
+      </section>
+      <a id="account-retry" href="/account" hidden>Thử tải lại</a>
+    </div>
+  </main>
+</body>
+</html>

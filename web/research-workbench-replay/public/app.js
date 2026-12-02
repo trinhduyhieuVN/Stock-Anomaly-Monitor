@@ -256,7 +256,21 @@ $("back").addEventListener('click',()=>setFrame(state.frame-1));$("next").addEve
 $("select-prev").addEventListener('click',()=>select(state.selected-1));$("select-next").addEventListener('click',()=>select(state.selected+1));$("search").addEventListener('input',()=>state.data&&renderSymbols());
 for(const id of ['method-info','forecast-info'])$(id).addEventListener('toggle',maybeSyncModel);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stop(false);if(state.data){renderModel();renderEvents();}}else maybeSyncModel();});let measuredWidth=0;new ResizeObserver(entries=>{const w=entries[0].contentRect.width;if(w!==measuredWidth){measuredWidth=w;if(state.data)requestAnimationFrame(()=>renderChart(false));}}).observe($("chart"));
-async function start(){try{state.catalog=await request('/api/catalog',{signal:AbortSignal.timeout(60000)});for(const o of $("source").options)o.disabled=!state.catalog.sources[o.value].available;if(!state.catalog.sources.synthetic.available)$("source").value='historical';const desired=workspaceProfile?.rememberedSymbol();const initial=Array.from($("source").options).find(option=>!option.disabled&&state.catalog.sources[option.value].symbols.includes(desired));if(initial)$("source").value=initial.value;sourceControls();await load();}catch(e){$("loading").hidden=true;$("error").hidden=false;$("error-copy").textContent='Không kết nối được máy chủ: '+e.message;$("workbench").setAttribute('aria-busy','false');}}
+async function start() {
+  try {
+    state.catalog = await request('/api/catalog', {signal: AbortSignal.timeout(60000)});
+    const select = $("source"), sources = state.catalog.sources;
+    for (const option of select.options) option.disabled = !sources[option.value]?.available;
+    select.value = sources.market?.available ? "market" : "synthetic";
+    sourceControls();
+    await load();
+  } catch (failure) {
+    $("loading").hidden = true;
+    $("error").hidden = false;
+    $("error-copy").textContent = "Không kết nối được máy chủ: " + failure.message;
+    $("workbench").setAttribute("aria-busy", "false");
+  }
+}
 // Move the same node rather than copying prices or changing the data/replay scope.
 const compactWatchlist=matchMedia('(max-width:720px)');
 function placeWatchlist(){const list=$("watchlist"),host=$(compactWatchlist.matches?'mobile-watchlist-host':'sidebar-watchlist-host');if(list.parentElement!==host){const focus=list.contains(document.activeElement)?document.activeElement:null;host.append(list);focus?.focus({preventScroll:true});}}

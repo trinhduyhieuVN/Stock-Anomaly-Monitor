@@ -6,19 +6,24 @@
   <meta name="color-scheme" content="light">
   <title>Bản tin Stock Monitor</title>
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/supabase.js"></script><script defer src="/workspace-profile.js"></script>
 </head>
 <body class="replay-wide news-page">
 <a class="skip" href="#tin-tuc">Đến danh sách tin</a>
 <div class="app-shell">
   <aside class="sidebar" aria-label="Điều hướng ứng dụng">
-    <a class="brand" href="/replay">
+    <a class="brand" href="/monitor">
       <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10"/><path d="M8 24V12l10 9 10-9v12"/><circle cx="28" cy="9" r="2"/></svg>
       <span>Stock Monitor</span>
     </a>
     <nav class="main-nav" aria-label="Nội dung nghiên cứu">
-      <a href="/" data-workspace-replay-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg>Replay</a>
+      <a href="/monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Theo dõi</a>
+      <a href="/replay" data-workspace-replay-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg>Replay</a>
       <a href="/news" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8m-8 4h5"/></svg>Tin tức</a>
     </nav>
+    <div class="news-account">
+      <a class="workspace-account-link" href="/account" data-workspace-account hidden>Đăng nhập</a>
+    </div>
   </aside>
 
   <main class="workspace news-main">

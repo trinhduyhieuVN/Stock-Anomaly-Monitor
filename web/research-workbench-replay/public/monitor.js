@@ -113,8 +113,13 @@ function paperParseState(raw) {
 
 if(typeof module!=="undefined")module.exports={monitorGeometry,monitorRoute,monitorDateTime,paperInitialState,paperSessionOpen,paperQuote,paperPreview,paperFill,paperParseState};
 
-if(typeof document!=="undefined"){
+if(typeof document!=="undefined") (window.StockMonitorWorkspace?.ready ?? Promise.resolve()).then(() => {
   const UI=window.StockMonitorUI;
+  const workspaceProfile = window.StockMonitorWorkspace;
+  const workspaceMode = document.body.dataset.workspaceMode;
+  const observerMode = workspaceMode === "observer";
+  const investorMode = workspaceMode === "investor";
+  const workspaceKey = key => workspaceProfile?.storageKey(key) ?? key;
   const $=id=>document.getElementById(id),num=(v,d=2)=>Number.isFinite(v)?v.toLocaleString("vi-VN",{maximumFractionDigits:d,minimumFractionDigits:d}):"Chưa có";
   const stamp=v=>v?new Date(v).toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"Chưa có";
   const states=UI.decisions;
@@ -143,47 +148,9 @@ if(typeof document!=="undefined"){
     PVD: 11.4500, PVS: 11.3000, KDH: 10.9500,
   };
 
-  const CORE_BASELINE = {
-    FPT: { close: 57.0, change: -0.70, timestamp: "2026-10-23T07:45:00Z", spark: [57.5, 57.2, 57.4, 57.1, 57.3, 57.0, 56.9, 57.1, 57.0, 56.8, 57.1, 57.0] },
-    SSI: { close: 19.95, change: -1.72, timestamp: "2026-10-23T07:45:00Z", spark: [20.3, 20.2, 20.1, 20.2, 20.0, 20.1, 19.9, 20.0, 19.95, 20.0, 19.9, 19.95] },
-    HPG: { close: 20.95, change: -1.41, timestamp: "2026-10-23T07:45:00Z", spark: [21.2, 21.1, 21.3, 21.0, 21.1, 20.9, 21.0, 20.95, 21.0, 20.9, 21.0, 20.95] },
-    VCB: { close: 56.8, change: 0.89, timestamp: "2026-10-23T07:45:00Z", spark: [56.2, 56.4, 56.3, 56.5, 56.6, 56.5, 56.7, 56.6, 56.8, 56.7, 56.9, 56.8] },
-    VNM: { close: 57.6, change: -1.20, timestamp: "2026-10-23T07:45:00Z", spark: [58.3, 58.1, 58.0, 57.9, 57.8, 57.7, 57.9, 57.6, 57.8, 57.5, 57.7, 57.6] },
-    ACB: { close: 21.3, change: 0.47, timestamp: "2026-10-23T07:45:00Z", spark: [21.1, 21.2, 21.1, 21.3, 21.2, 21.4, 21.3, 21.2, 21.3, 21.4, 21.3, 21.3] },
-    TCB: { close: 34.2, change: 0.29, timestamp: "2026-10-23T07:45:00Z", spark: [34.0, 34.1, 34.0, 34.2, 34.1, 34.3, 34.2, 34.1, 34.2, 34.3, 34.1, 34.2] },
-    MBB: { close: 19.8, change: 0.51, timestamp: "2026-10-23T07:45:00Z", spark: [19.6, 19.7, 19.6, 19.8, 19.7, 19.9, 19.8, 19.7, 19.8, 19.9, 19.8, 19.8] },
-    VIC: { close: 236.5, change: -0.84, timestamp: "2026-10-23T07:45:00Z", spark: [238.0, 237.5, 237.0, 236.8, 237.2, 236.5, 236.0, 236.8, 236.2, 236.5, 236.1, 236.5] },
-    VHM: { close: 64.3, change: 0.31, timestamp: "2026-10-23T07:45:00Z", spark: [64.0, 64.1, 64.0, 64.2, 64.1, 64.4, 64.3, 64.2, 64.3, 64.5, 64.2, 64.3] },
-    VRE: { close: 25.0, change: -0.40, timestamp: "2026-10-23T07:45:00Z", spark: [25.2, 25.1, 25.0, 25.1, 24.9, 25.0, 24.8, 25.0, 24.9, 25.1, 24.9, 25.0] },
-    MSN: { close: 74.2, change: 0.27, timestamp: "2026-10-23T07:45:00Z", spark: [73.8, 74.0, 73.9, 74.1, 74.0, 74.3, 74.1, 74.2, 74.4, 74.1, 74.3, 74.2] },
-    MWG: { close: 75.5, change: -0.13, timestamp: "2026-10-23T07:45:00Z", spark: [75.8, 75.6, 75.7, 75.5, 75.6, 75.4, 75.5, 75.3, 75.6, 75.4, 75.7, 75.5] },
-    VPB: { close: 24.1, change: 0.42, timestamp: "2026-10-23T07:45:00Z", spark: [23.9, 24.0, 23.9, 24.1, 24.0, 24.2, 24.1, 24.0, 24.1, 24.2, 24.0, 24.1] },
-    STB: { close: 68.5, change: 1.18, timestamp: "2026-10-23T07:45:00Z", spark: [67.5, 67.8, 68.0, 67.9, 68.2, 68.1, 68.4, 68.3, 68.6, 68.4, 68.7, 68.5] },
-    CTG: { close: 30.95, change: 0.32, timestamp: "2026-10-23T07:45:00Z", spark: [30.7, 30.8, 30.7, 30.9, 30.8, 31.0, 30.9, 30.8, 30.95, 31.0, 30.9, 30.95] },
-    BID: { close: 34.25, change: 0.44, timestamp: "2026-10-23T07:45:00Z", spark: [34.0, 34.1, 34.0, 34.2, 34.1, 34.3, 34.2, 34.1, 34.3, 34.2, 34.4, 34.25] },
-    GAS: { close: 78.3, change: -0.25, timestamp: "2026-10-23T07:45:00Z", spark: [78.6, 78.5, 78.4, 78.5, 78.2, 78.4, 78.1, 78.3, 78.2, 78.4, 78.2, 78.3] },
-    HDB: { close: 22.55, change: 0.45, timestamp: "2026-10-23T07:45:00Z", spark: [22.4, 22.5, 22.4, 22.6, 22.5, 22.6, 22.5, 22.55, 22.6, 22.5, 22.6, 22.55] },
-    TPB: { close: 13.0, change: 0.00, timestamp: "2026-10-23T07:45:00Z", spark: [12.9, 13.0, 12.9, 13.0, 13.1, 13.0, 12.9, 13.0, 13.1, 13.0, 12.9, 13.0] },
-    PLX: { close: 35.45, change: 0.28, timestamp: "2026-10-23T07:45:00Z", spark: [35.2, 35.3, 35.2, 35.4, 35.3, 35.5, 35.4, 35.3, 35.5, 35.4, 35.6, 35.45] },
-    POW: { close: 12.55, change: -0.40, timestamp: "2026-10-23T07:45:00Z", spark: [12.6, 12.6, 12.5, 12.6, 12.5, 12.55, 12.5, 12.6, 12.5, 12.55, 12.5, 12.55] },
-    VJC: { close: 129.7, change: 0.54, timestamp: "2026-10-23T07:45:00Z", spark: [128.5, 128.8, 129.0, 128.9, 129.2, 129.1, 129.5, 129.3, 129.6, 129.4, 129.8, 129.7] },
-    SAB: { close: 43.2, change: -0.23, timestamp: "2026-10-23T07:45:00Z", spark: [43.5, 43.4, 43.3, 43.4, 43.1, 43.3, 43.0, 43.2, 43.1, 43.3, 43.1, 43.2] },
-    BVH: { close: 69.0, change: 0.15, timestamp: "2026-10-23T07:45:00Z", spark: [68.7, 68.8, 68.7, 68.9, 68.8, 69.1, 69.0, 68.9, 69.1, 69.0, 69.2, 69.0] },
-    GVR: { close: 31.75, change: 0.63, timestamp: "2026-10-23T07:45:00Z", spark: [31.4, 31.5, 31.4, 31.6, 31.5, 31.8, 31.7, 31.6, 31.8, 31.7, 31.9, 31.75] },
-    BCM: { close: 41.65, change: 0.24, timestamp: "2026-10-23T07:45:00Z", spark: [41.4, 41.5, 41.4, 41.6, 41.5, 41.7, 41.6, 41.5, 41.7, 41.6, 41.8, 41.65] },
-    SSB: { close: 16.65, change: 0.30, timestamp: "2026-10-23T07:45:00Z", spark: [16.5, 16.6, 16.5, 16.7, 16.6, 16.7, 16.6, 16.65, 16.7, 16.6, 16.7, 16.65] },
-    VIB: { close: 14.2, change: 0.35, timestamp: "2026-10-23T07:45:00Z", spark: [14.1, 14.2, 14.1, 14.3, 14.2, 14.3, 14.2, 14.1, 14.2, 14.3, 14.2, 14.2] },
-    SHB: { close: 10.9, change: 0.00, timestamp: "2026-10-23T07:45:00Z", spark: [10.8, 10.9, 10.8, 10.9, 11.0, 10.9, 10.8, 10.9, 11.0, 10.9, 10.8, 10.9] },
-    VND: { close: 13.75, change: -0.72, timestamp: "2026-10-23T07:45:00Z", spark: [13.9, 13.8, 13.8, 13.7, 13.8, 13.6, 13.7, 13.65, 13.8, 13.7, 13.9, 13.75] },
-    DGC: { close: 33.7, change: 0.60, timestamp: "2026-10-23T07:45:00Z", spark: [33.4, 33.5, 33.4, 33.6, 33.5, 33.8, 33.7, 33.6, 33.8, 33.7, 33.9, 33.7] },
-    PVD: { close: 18.7, change: 0.54, timestamp: "2026-10-23T07:45:00Z", spark: [18.5, 18.6, 18.5, 18.7, 18.6, 18.8, 18.7, 18.6, 18.8, 18.7, 18.9, 18.7] },
-    PVS: { close: 32.3, change: 0.31, timestamp: "2026-10-23T07:45:00Z", spark: [32.1, 32.2, 32.1, 32.3, 32.2, 32.4, 32.3, 32.2, 32.4, 32.3, 32.5, 32.3] },
-    KDH: { close: 15.1, change: 0.33, timestamp: "2026-10-23T07:45:00Z", spark: [15.0, 15.1, 15.0, 15.2, 15.1, 15.2, 15.1, 15.0, 15.2, 15.1, 15.3, 15.1] },
-    AAA: { close: 7.25, ref: 7.26, change: -0.14, timestamp: "2026-10-23T07:45:00Z", spark: [7.36, 7.40, 7.35, 7.30, 7.28, 7.26, 7.25, 7.24, 7.25] },
-  };
 
-  const STORAGE_KEY_TRACKED = "stock_monitor_tracked_symbols";
-  const STORAGE_KEY_CUSTOM_LIST = "stock_monitor_custom_symbols";
+  const STORAGE_KEY_TRACKED = workspaceKey("stock_monitor_tracked_symbols");
+  const STORAGE_KEY_CUSTOM_LIST = workspaceKey("stock_monitor_custom_symbols");
 
   function loadTrackedSymbols() {
     try {
@@ -218,14 +185,40 @@ if(typeof document!=="undefined"){
 
   let trackedSymbols = loadTrackedSymbols();
   let current=null,type="line",candleRange="all",previousPrice=null,busy=false,chartKey="",timer=null,model="full",symbol="FPT",requestId=0,activeController=null,disposed=false;
-  let watchlistMode="all",searchQuery="",quotesCache={...CORE_BASELINE};
-  const PAPER_STORAGE_KEY = 'stock_monitor_paper_trading_v1';
+  const previousSymbol = workspaceProfile?.rememberedSymbol();
+  if (EXPANDED_SYMBOLS.includes(previousSymbol)) symbol = previousSymbol;
+  let watchlistMode=investorMode ? "tracked" : "all",searchQuery="",quotesCache={};
+  let lastMonitorPayload = null;
+  let monitorConnected = false;
+  const PAPER_STORAGE_KEY = workspaceKey("stock_monitor_paper_trading_v1");
   let paperLedger = paperInitialState(), paperRaw = null, paperStorageError = '', paperQuotes = {}, paperSide = 'buy', pendingPaper = null;
   let alertScope="tracked",soundEnabled=true;
   const notifiedAlertKeys = new Set();
   const lastAlertAtBySymbol = new Map();
   const ALERT_DEDUPE_MS = 5 * 60 * 1000;
   const ALERT_MAX_AGE_MS = 60 * 60 * 1000;
+  const LIVE_BAR_MAX_AGE_MS = 15 * 60 * 1000;
+  const LIVE_REFRESH_MS = 5000;
+  const SAVED_REFRESH_MS = 15000;
+
+  function hasLiveFeed() {
+    const barAge = Date.now() - Date.parse(current?.bars?.at(-1)?.timestamp);
+    return monitorConnected && current?.source_mode === "RECEIVED_MARKET_DATA"
+      && current.live_certified === true && barAge >= 0 && barAge <= LIVE_BAR_MAX_AGE_MS;
+  }
+
+  function updateMonitorSource(loading = false) {
+    const live = hasLiveFeed();
+    const mode = current?.source_mode;
+    const name = live ? "Dữ liệu trực tiếp" : monitorConnected ? UI.sourceName(mode)
+      : loading ? "Đang đọc dữ liệu" : "Nguồn chưa cập nhật";
+    const details = live ? name : monitorConnected ? UI.sourceStatus(mode) : name;
+    text("monitor-mode", name);
+    text("monitor-source-status", details);
+    text("monitor-feed-status", name);
+    text("operator-banner-status", details);
+    $("monitor-feed-status").dataset.live = String(live);
+  }
 
   function playAlertChime() {
     if (!soundEnabled) return;
@@ -295,16 +288,14 @@ if(typeof document!=="undefined"){
   }
 
   function claimAlertNotification(sym, event, referenceTime) {
-    if (!event) return false;
+    if (observerMode || !hasLiveFeed() || !event || event.simulated || event.emission?.simulated) return false;
     const eventTime = event.target_time || event.bar_end_utc;
-    if (!eventTime) return false;
+    const eventMs = Date.parse(eventTime);
+    const refMs = Date.parse(referenceTime);
+    const age = Date.now() - eventMs;
+    if (!Number.isFinite(refMs) || !(age >= 0 && age <= ALERT_MAX_AGE_MS) || eventMs > refMs) return false;
     const key = `${sym}|${eventTime}`;
     if (notifiedAlertKeys.has(key)) return false;
-    const bars = current?.bars || [];
-    const refRaw = referenceTime || (bars.length ? bars[bars.length - 1].timestamp : null);
-    const eventMs = new Date(eventTime).getTime();
-    const refMs = refRaw ? new Date(refRaw).getTime() : Date.now();
-    if (Number.isFinite(eventMs) && Number.isFinite(refMs) && refMs - eventMs > ALERT_MAX_AGE_MS) return false;
     const lastAt = lastAlertAtBySymbol.get(sym) || 0;
     if (Date.now() - lastAt < ALERT_DEDUPE_MS) return false;
     notifiedAlertKeys.add(key);
@@ -468,7 +459,9 @@ if(typeof document!=="undefined"){
 
     const tTitle = document.createElement("div");
     tTitle.className = "toast-title";
-    tTitle.innerHTML = `<span>${isAnomaly ? "🚨 CẢNH BÁO BẤT THƯỜNG" : "ℹ️ THÔNG BÁO"}</span>`;
+    const titleText = document.createElement("span");
+    titleText.textContent = title;
+    tTitle.append(titleText);
 
     const closeBtn = document.createElement("button");
     closeBtn.className = "anomaly-popover-close";
@@ -485,20 +478,20 @@ if(typeof document!=="undefined"){
     tBody.innerHTML = body;
 
     if (onClickAction) {
-      const cta = document.createElement("div");
+      const cta = document.createElement("button");
+      cta.type = "button";
       cta.className = "toast-cta";
-      cta.innerHTML = `<span>🎯 Bấm để xem vị trí cây nến trên biểu đồ</span> ➔`;
-      tBody.append(cta);
-
-      toast.onclick = () => {
+      cta.textContent = "Xem nến trên biểu đồ";
+      cta.onclick = () => {
         onClickAction();
         toast.remove();
       };
+      tBody.append(cta);
     }
 
     const tTime = document.createElement("div");
     tTime.className = "toast-time";
-    tTime.textContent = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    tTime.textContent = stamp(new Date().toISOString());
 
     toast.append(tTitle, tBody, tTime);
     container.prepend(toast);
@@ -605,7 +598,8 @@ if(typeof document!=="undefined"){
   const RANGE_TRADING_DAYS = { "1D": 1, "5D": 5, "1M": 21, "3M": 63, "6M": 126, "1Y": 252 };
   const TRADING_SECONDS_PER_DAY = 5 * 3600;
   let currentPriceScaleMode = 0; // 0 = Normal, 1 = Log, 2 = Percentage
-  const tradeTicksHistory = [];
+  let vietstockSnapshot = {};
+  let vietstockTimer;
 
   const CHART_TYPES = {
     bars: { label: "Hình Thanh" },
@@ -649,7 +643,7 @@ if(typeof document!=="undefined"){
 
   function loadFavoriteChartTypes() {
     try {
-      const raw = localStorage.getItem(FAVORITE_CHART_TYPES_KEY);
+      const raw = localStorage.getItem(workspaceKey(FAVORITE_CHART_TYPES_KEY));
       if (raw) {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr)) {
@@ -666,7 +660,7 @@ if(typeof document!=="undefined"){
 
   function saveFavoriteChartTypes() {
     try {
-      localStorage.setItem(FAVORITE_CHART_TYPES_KEY, JSON.stringify(favoriteChartTypes));
+      localStorage.setItem(workspaceKey(FAVORITE_CHART_TYPES_KEY), JSON.stringify(favoriteChartTypes));
     } catch (e) {}
   }
 
@@ -954,7 +948,7 @@ if(typeof document!=="undefined"){
   }
 
   function updateChartLabels() {
-    text("vs-hud-title", `${symbol} · ${currentTimeframe} · HOSE`);
+    text("vs-hud-title", `${symbol} · ${currentTimeframe}`);
     const chip = $("vs-chart-source-chip");
     if (chip) {
       chip.textContent = timeframeSourceLabel();
@@ -1733,74 +1727,53 @@ if(typeof document!=="undefined"){
     scheduleOverlayRedraw();
   }
 
-  function updateVietstockQuotePanel(lastBar, bars, sym) {
-    if (!lastBar) return;
+  const boardPrice = value => value > 0 ? num(value / 1000, 2) : "—";
+  const boardNumber = value => Number.isFinite(value) ? num(value, 0) : "—";
+  const boardChange = (value, unit = "") => Number.isFinite(value)
+    ? (value > 0 ? "+" : "") + num(value, 2) + unit : "—";
 
-    const displayClose = lastBar.close > 1000 ? lastBar.close / 1000 : Number(lastBar.close);
-    const displayOpen = lastBar.open > 1000 ? lastBar.open / 1000 : Number(lastBar.open);
-    const displayHigh = lastBar.high > 1000 ? lastBar.high / 1000 : Number(lastBar.high);
-    const displayLow = lastBar.low > 1000 ? lastBar.low / 1000 : Number(lastBar.low);
-
-    const cachedQ = quotesCache[sym];
-    let refPrice = cachedQ?.ref || cachedQ?.close || displayOpen;
-    if (refPrice > 1000) refPrice /= 1000;
-    refPrice = Math.round(refPrice * 100) / 100;
-
-    const ceilPrice = Math.round(refPrice * 1.07 * 100) / 100;
-    const floorPrice = Math.round(refPrice * 0.93 * 100) / 100;
-
-    text("vs-ref-price", num(refPrice, 2));
-    text("vs-ceil-price", num(ceilPrice, 2));
-    text("vs-floor-price", num(floorPrice, 2));
-
-    const livePriceEl = $("vs-live-price");
-    if (livePriceEl) {
-      livePriceEl.textContent = num(displayClose, 2);
-      livePriceEl.className = "vs-live-price " + getHoseColorClass(displayClose, refPrice, ceilPrice, floorPrice);
+  function updateVietstockQuotePanel() {
+    const quote = vietstockSnapshot.quotes?.[symbol];
+    const {reference, ceiling, floor, close, change, change_pct, open, high, low,
+      total_volume, total_value, foreign_buy, foreign_sell, bids, asks} = quote || {};
+    const color = value => value > 0 && reference > 0 && ceiling > 0 && floor > 0
+      ? getHoseColorClass(value / 1000, reference / 1000, ceiling / 1000, floor / 1000) : "";
+    const time = vietstockSnapshot.fetched_at;
+    text("vs-board-source", quote && time
+      ? "Vietstock · Tải lúc " + stamp(time)
+      : "Vietstock · Chưa có dữ liệu cho " + symbol);
+    for (const [id, value] of Object.entries({
+      "vs-ref-price": reference, "vs-ceil-price": ceiling, "vs-floor-price": floor,
+      "vs-live-price": close, "vs-open-val": open, "vs-high-val": high, "vs-low-val": low,
+    })) text(id, boardPrice(value));
+    $("vs-live-price").className = "vs-live-price " + color(close);
+    $("vs-live-change").className = "vs-live-change " + color(close);
+    for (const [id, value] of [["vs-open-val", open], ["vs-high-val", high], ["vs-low-val", low]]) {
+      $(id).className = "vs-ohlc-val " + color(value);
     }
+    text("vs-price-arrow", change > 0 ? "▲" : change < 0 ? "▼" : change === 0 ? "■" : "");
+    text("vs-price-diff", boardChange(Number.isFinite(change) ? change / 1000 : null));
+    text("vs-price-pct", boardChange(change_pct, "%"));
+    text("vs-total-vol", boardNumber(total_volume));
+    text("vs-total-val", Number.isFinite(total_value) ? num(total_value / 1e9, 2) + " tỷ" : "—");
+    text("vs-foreign-buy", boardNumber(foreign_buy));
+    text("vs-foreign-sell", boardNumber(foreign_sell));
 
-    const diff = displayClose - refPrice;
-    const pct = refPrice > 0 ? (diff / refPrice) * 100 : 0;
-    const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "■";
-
-    text("vs-price-arrow", arrow);
-    text("vs-price-diff", (diff > 0 ? "+" : "") + num(diff, 2));
-    text("vs-price-pct", (diff > 0 ? "+" : "") + num(pct, 2) + "%");
-
-    const changeEl = $("vs-live-change");
-    if (changeEl) {
-      changeEl.className = "vs-live-change " + getHoseColorClass(displayClose, refPrice, ceilPrice, floorPrice);
-    }
-
-    const openEl = $("vs-open-val");
-    if (openEl) {
-      openEl.textContent = num(displayOpen, 2);
-      openEl.className = "vs-ohlc-val " + getHoseColorClass(displayOpen, refPrice, ceilPrice, floorPrice);
-    }
-    const highEl = $("vs-high-val");
-    if (highEl) {
-      highEl.textContent = num(displayHigh, 2);
-      highEl.className = "vs-ohlc-val " + getHoseColorClass(displayHigh, refPrice, ceilPrice, floorPrice);
-    }
-    const lowEl = $("vs-low-val");
-    if (lowEl) {
-      lowEl.textContent = num(displayLow, 2);
-      lowEl.className = "vs-ohlc-val " + getHoseColorClass(displayLow, refPrice, ceilPrice, floorPrice);
-    }
-
-    let totalVol = 0;
-    bars.forEach(b => { totalVol += (Number(b.volume) || 0); });
-    const totalValVnd = totalVol * displayClose * 1000;
-    text("vs-total-vol", totalVol.toLocaleString("vi-VN"));
-    text("vs-total-val", totalValVnd >= 1e9 ? (totalValVnd / 1e9).toFixed(1) + " tỷ" : (totalValVnd / 1e6).toFixed(0) + " tr");
-
-    const fBuy = Math.round(totalVol * 0.082);
-    const fSell = Math.round(totalVol * 0.054);
-    text("vs-foreign-buy", fBuy.toLocaleString("vi-VN"));
-    text("vs-foreign-sell", fSell.toLocaleString("vi-VN"));
-
-    renderOrderBook(displayClose, refPrice, ceilPrice, floorPrice);
-    recordTradeTick(displayClose, lastBar.volume || 1000, diff, pct);
+    $("vs-orderbook-body").innerHTML = [0, 1, 2].map(i => {
+      const bid = bids?.[i] || {};
+      const ask = asks?.[i] || {};
+      return `<tr>
+        <td class="vs-col-kl">${boardNumber(bid.volume)}</td>
+        <td class="vs-col-price ${color(bid.price)}">${boardPrice(bid.price)}</td>
+        <td class="vs-col-price ${color(ask.price)}">${boardPrice(ask.price)}</td>
+        <td class="vs-col-kl">${boardNumber(ask.volume)}</td>
+      </tr>`;
+    }).join("");
+    $("vs-trades-body").innerHTML = `<tr>
+      <td class="${color(close)}">${boardPrice(close)}</td>
+      <td>${boardNumber(quote?.last_volume)}</td>
+      <td>${boardChange(Number.isFinite(change) ? change / 1000 : null)}</td>
+    </tr>`;
   }
 
   function getHoseColorClass(price, ref, ceil, floor) {
@@ -1811,89 +1784,8 @@ if(typeof document!=="undefined"){
     return "vs-c-ref";
   }
 
-  function renderOrderBook(price, ref, ceil, floor) {
-    const tbody = $("vs-orderbook-body");
-    if (!tbody) return;
-
-    const tick = price >= 50 ? 0.10 : price >= 10 ? 0.05 : 0.01;
-
-    const b1 = Math.max(floor, Math.round((price - tick * 0.5) * 100) / 100);
-    const b2 = Math.max(floor, Math.round((b1 - tick) * 100) / 100);
-    const b3 = Math.max(floor, Math.round((b2 - tick) * 100) / 100);
-
-    const a1 = Math.min(ceil, Math.round((price + tick * 0.5) * 100) / 100);
-    const a2 = Math.min(ceil, Math.round((a1 + tick) * 100) / 100);
-    const a3 = Math.min(ceil, Math.round((a2 + tick) * 100) / 100);
-
-    const baseKl = 1200;
-    const vB1 = (Math.round((baseKl * 1.45) / 10) * 10).toLocaleString("vi-VN");
-    const vB2 = (Math.round((baseKl * 0.65) / 10) * 10).toLocaleString("vi-VN");
-    const vB3 = (Math.round((baseKl * 2.10) / 10) * 10).toLocaleString("vi-VN");
-
-    const vA1 = (Math.round((baseKl * 1.15) / 10) * 10).toLocaleString("vi-VN");
-    const vA2 = (Math.round((baseKl * 3.40) / 10) * 10).toLocaleString("vi-VN");
-    const vA3 = (Math.round((baseKl * 0.35) / 10) * 10).toLocaleString("vi-VN");
-
-    tbody.innerHTML = `
-      <tr>
-        <td class="vs-col-kl">${vB1}</td>
-        <td class="vs-col-price ${getHoseColorClass(b1, ref, ceil, floor)}">${num(b1, 2)}</td>
-        <td class="vs-col-price ${getHoseColorClass(a1, ref, ceil, floor)}">${num(a1, 2)}</td>
-        <td class="vs-col-kl">${vA1}</td>
-      </tr>
-      <tr>
-        <td class="vs-col-kl">${vB2}</td>
-        <td class="vs-col-price ${getHoseColorClass(b2, ref, ceil, floor)}">${num(b2, 2)}</td>
-        <td class="vs-col-price ${getHoseColorClass(a2, ref, ceil, floor)}">${num(a2, 2)}</td>
-        <td class="vs-col-kl">${vA2}</td>
-      </tr>
-      <tr>
-        <td class="vs-col-kl">${vB3}</td>
-        <td class="vs-col-price ${getHoseColorClass(b3, ref, ceil, floor)}">${num(b3, 2)}</td>
-        <td class="vs-col-price ${getHoseColorClass(a3, ref, ceil, floor)}">${num(a3, 2)}</td>
-        <td class="vs-col-kl">${vA3}</td>
-      </tr>
-    `;
-  }
-
-  function recordTradeTick(price, vol, diff, pct) {
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    tradeTicksHistory.unshift({
-      time: timeStr,
-      price: num(price, 2),
-      volume: (vol || 500).toLocaleString("vi-VN"),
-      change: `${diff >= 0 ? "+" : ""}${num(diff, 2)}`,
-      isUp: diff >= 0
-    });
-    if (tradeTicksHistory.length > 20) tradeTicksHistory.pop();
-    renderTradeTicks();
-  }
-
-  function renderTradeTicks() {
-    const tbody = $("vs-trades-body");
-    if (!tbody || !tradeTicksHistory.length) return;
-    tbody.innerHTML = tradeTicksHistory.map(t => `
-      <tr>
-        <td>${t.time}</td>
-        <td class="${t.isUp ? 'vs-c-up' : 'vs-c-down'}" style="font-weight:700;">${t.price}</td>
-        <td>${t.volume}</td>
-        <td class="${t.isUp ? 'vs-c-up' : 'vs-c-down'}">${t.change}</td>
-      </tr>
-    `).join("");
-  }
-
   function draw(){
-    const modelBars = current?.bars || [];
-    let quoteBars = modelBars;
-    if (candleRange === "30") quoteBars = modelBars.slice(-30);
-    else if (candleRange === "60") quoteBars = modelBars.slice(-60);
-
-    // 1. Cập nhật Bảng giá và thông tin khớp lệnh sàn HOSE (luôn từ nến mô hình 5 phút)
-    const quoteLast = quoteBars.at(-1);
-    if (quoteLast) {
-      updateVietstockQuotePanel(quoteLast, quoteBars, symbol);
-    }
+    updateVietstockQuotePanel();
 
     // 2. Vẽ biểu đồ tương tác TradingView Canvas (Lightweight Charts)
     let bars = chartBars();
@@ -1984,9 +1876,10 @@ if(typeof document!=="undefined"){
   }
   function text(id,value){const n=$(id);if(n)n.textContent=value;}
   function render(value){current=value;const mode=value.source_mode;
+    updateMonitorSource(value.state === "LOADING");
     text("monitor-model-rule",model==="gru6"?"GRU6 · chấm từng nến; chưa thay mô hình mặc định, không dự báo giá.":"GRU12 · phân biệt nến đơn lẻ và đoạn liên tiếp.");
-    text("monitor-mode",UI.sourceName(mode));text("monitor-source-status",UI.sourceStatus(mode));
     const status=UI.monitorState(value);text("state-heading",status[0]);text("state-message",status[1]);
+    text("monitor-model-status",status[0]);
     const polls=UI.pollSummary(value);text("poll-count",polls);if($("poll-count"))$("poll-count").hidden=!polls;
     const bars=value.bars||[],last=bars.at(-1),first=bars[0];
     if(value.symbol)symbol=value.symbol;
@@ -2057,8 +1950,8 @@ if(typeof document!=="undefined"){
 
     const totalStatBadge = $("alert-stat-badge");
     if (totalStatBadge) {
-      totalStatBadge.textContent = events.length > 0 ? "🚨 Vượt ngưỡng" : "Bình thường";
-      totalStatBadge.className = "metric-badge " + (events.length > 0 ? "negative" : "positive");
+      totalStatBadge.textContent = events.length > 0 ? "Vượt ngưỡng" : "Chưa có cảnh báo";
+      totalStatBadge.className = "metric-badge" + (events.length > 0 ? " negative" : "");
     }
 
     const latestScoreEl = $("alert-latest-score");
@@ -2074,13 +1967,13 @@ if(typeof document!=="undefined"){
         scoreBadgeEl.className = "metric-badge " + (isOver ? "negative" : "positive");
       }
       if (lastTimeEl) {
-        lastTimeEl.textContent = `Gần nhất: ${stamp(latestEvent.target_time)} · Điểm ${num(score, 2)} / ${num(alertThresh, 2)}`;
+        lastTimeEl.textContent = `Gần nhất: ${UI.dateTime(latestEvent.target_time)} · Điểm ${num(score, 2)} / ${num(alertThresh, 2)}`;
       }
     } else {
       if (latestScoreEl) latestScoreEl.textContent = "Chưa có";
       if (scoreBadgeEl) {
-        scoreBadgeEl.textContent = "Bình thường";
-        scoreBadgeEl.className = "metric-badge positive";
+        scoreBadgeEl.textContent = "Chưa có tín hiệu";
+        scoreBadgeEl.className = "metric-badge";
       }
       if (lastTimeEl) {
         lastTimeEl.textContent = "Chưa có tín hiệu bất thường";
@@ -2089,32 +1982,32 @@ if(typeof document!=="undefined"){
 
     text("metric-bars-count", totalBars ? String(totalBars) : "0");
     const barsBadge = $("metric-bars-badge");
-    if (barsBadge) barsBadge.textContent = totalBars ? `+1 nến 5m` : "Chưa có";
+    if (barsBadge) barsBadge.textContent = totalBars ? "Đã đóng" : "Chưa có";
 
     text("metric-alerts-count", String(events.length));
     const alertsBadge = $("metric-alerts-badge");
     if (alertsBadge) {
-      alertsBadge.textContent = events.length > 0 ? "🚨 Cần rà soát" : "Bình thường";
-      alertsBadge.className = "metric-badge " + (events.length > 0 ? "negative" : "positive");
+      alertsBadge.textContent = events.length > 0 ? "Cần rà soát" : "Chưa có cảnh báo";
+      alertsBadge.className = "metric-badge" + (events.length > 0 ? " negative" : "");
     }
 
     text("metric-threshold-val", num(currentThreshold, 4));
-    text("metric-latest-price", displayClose !== null ? `${num(displayClose, 2)} đ` : "Chưa có");
+    text("metric-latest-price", displayClose !== null ? `${num(displayClose, 2)} nghìn đồng` : "Chưa có");
     const priceDelta = $("metric-price-delta");
     if (priceDelta) {
-      priceDelta.textContent = Number.isFinite(delta) ? `${delta >= 0 ? "+" : ""}${num(delta, 2)}%` : "0,00%";
+      priceDelta.textContent = Number.isFinite(delta) ? `${delta >= 0 ? "+" : ""}${num(delta, 2)}%` : "—";
       priceDelta.className = "metric-badge " + (delta < 0 ? "negative" : "positive");
     }
-    text("metric-time-sub", last ? `Nến ${stamp(last.timestamp)}` : "Đang cập nhật realtime");
+    text("metric-time-sub", last ? `Nến ${UI.dateTime(last.timestamp)}` : "Chưa có nến");
 
     // Operator Banner
-    text("operator-banner-status", `BÌNH THƯỜNG — LIVE FEED ĐANG HOẠT ĐỘNG (${(op.mode || "REALTIME").toUpperCase()} ENGINE)`);
-    text("banner-latest-bar", last ? `${stamp(last.timestamp)} (${UI.date(value.calendar_date || last.session_id)})` : "Chưa có");
-    text("banner-phase", op.phase || "CONTINUOUS_TRADING");
-    text("banner-gap", String(value.readiness?.gap_count ?? 0));
-    text("banner-lag-provider", `${num(value.provider_delay_seconds || 0, 2)} s`);
-    text("banner-lag-internal", `${num((op.internal_latency_seconds || 0.0008) * 1000, 1)} ms`);
-    text("banner-inf-ms", `${num(op.inference_ms || 1.25, 2)} ms`);
+    text("banner-latest-bar", UI.dateTime(last?.timestamp));
+    text("banner-phase", op.phase || "—");
+    text("banner-gap", value.readiness?.gap_count ?? "—");
+    text("banner-lag-provider", hasLiveFeed() && Number.isFinite(value.provider_delay_seconds)
+      ? `${num(value.provider_delay_seconds, 2)} s` : "—");
+    text("banner-lag-internal", op.internal_latency_seconds > 0 ? `${num(op.internal_latency_seconds * 1000, 1)} ms` : "—");
+    text("banner-inf-ms", op.inference_ms > 0 ? `${num(op.inference_ms, 2)} ms` : "—");
 
     // 6-Bar Observation Window Table
     const windowBody = $("window-table-body");
@@ -2198,8 +2091,8 @@ if(typeof document!=="undefined"){
         const diag = diagnoseAnomalyProblem(latestEvent, eventBar, symbol);
         showToast(
           `Cảnh báo bất thường ${symbol}`,
-          `<strong>${symbol}</strong> phát hiện <strong>${diag.severityTag}</strong> lúc ${diag.time}:
-           <div class="toast-problem-box">${diag.summaryHtml}</div>`,
+          `${UI.dateTime(latestEvent.target_time)} · <strong>${diag.severityTag}</strong>
+           <p class="toast-detail">${diag.summaryHtml}</p>`,
           true,
           () => focusAnomalyOnChart(symbol, latestEvent.target_time, latestEvent)
         );
@@ -2207,6 +2100,18 @@ if(typeof document!=="undefined"){
     }
 
     draw();
+  }
+
+  const compactWatchlist = $("monitor-watchlist-toggle");
+  compactWatchlist.addEventListener("click", () => {
+    const isOpen = compactWatchlist.getAttribute("aria-expanded") === "true";
+    compactWatchlist.setAttribute("aria-expanded", String(!isOpen));
+  });
+
+  function closeCompactWatchlist() {
+    if (!compactWatchlist.offsetParent || compactWatchlist.getAttribute("aria-expanded") !== "true") return;
+    compactWatchlist.setAttribute("aria-expanded", "false");
+    $("monitor-heading").focus();
   }
 
   function renderSymbols(){
@@ -2220,7 +2125,8 @@ if(typeof document!=="undefined"){
       const base = watchlistMode === "tracked" ? EXPANDED_SYMBOLS.filter(s => trackedSymbols.includes(s)) : EXPANDED_SYMBOLS;
       list = base.filter(s => s.toLowerCase().includes(q) || (companyNames[s] && companyNames[s].toLowerCase().includes(q)) || (names[s] && names[s].toLowerCase().includes(q)));
     }
-    const countEl=$("symbol-count");if(countEl)countEl.textContent=list.length+" mã";
+    text("symbol-count", `${list.length} mã`);
+    text("filter-all-symbols", `Tất cả ${EXPANDED_SYMBOLS.length} mã`);
     list.forEach(s=>{
       const button=document.createElement("button");
       button.className="symbol";button.dataset.symbol=s;
@@ -2240,13 +2146,13 @@ if(typeof document!=="undefined"){
         strong.append(star);
       }
       idWrap.append(img,strong);
-      const price=document.createElement("span");price.className="symbol-price";price.textContent="--";
+      const price=document.createElement("span");price.className="symbol-price";price.textContent="—";
       top.append(idWrap,price);
 
       const bottom=document.createElement("div");bottom.className="symbol-bottom";
       const metaWrap=document.createElement("div");metaWrap.className="symbol-meta";
       const name=document.createElement("span");name.className="symbol-name";name.textContent=names[s]||s;
-      const stampEl=document.createElement("span");stampEl.className="symbol-time";stampEl.textContent="Đến 14:30";
+      const stampEl=document.createElement("span");stampEl.className="symbol-time";stampEl.textContent="Chưa có giá";
       metaWrap.append(name,stampEl);
 
       const trendWrap=document.createElement("div");trendWrap.className="symbol-trend";
@@ -2268,6 +2174,7 @@ if(typeof document!=="undefined"){
         symbol=s;
         document.querySelectorAll(".symbol").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.symbol===symbol)));
         const symSelect=$("monitor-symbol-select");if(symSelect&&symSelect.value!==symbol)symSelect.value=symbol;
+        closeCompactWatchlist();
         refresh(true);
       });
       container.append(button);
@@ -2284,24 +2191,25 @@ if(typeof document!=="undefined"){
     applyQuotesToDOM(quotesCache);
   }
 
-  async function updateWatchlistQuotes(){
+  async function updateWatchlistQuotes(signal){
     try{
-      const res=await fetch("/api/monitor/quotes",{cache:"no-store"});
+      const res=await fetch("/api/monitor/quotes",{cache:"no-store",signal});
       if(res.ok){
         const quotes=await res.json();
+        if (signal.aborted) return;
         quotesCache=quotes;
         paperQuotes=quotes;
         renderPaperTicket();
         applyQuotesToDOM(quotes);
       }
-    }catch(e){if(Object.keys(quotesCache).length)applyQuotesToDOM(quotesCache);}
+    }catch(e){if (!signal.aborted) applyQuotesToDOM(quotesCache);}
 
-    // Scan for background alerts on tracked symbols from overview
-    if (alertScope === "tracked" || alertScope === "core" || alertScope === "all") {
+    if (!signal.aborted && hasLiveFeed() && alertScope !== "selected") {
       try {
-        const oRes = await fetch("/api/monitor/overview", { cache: "no-store" });
+        const oRes = await fetch("/api/monitor/overview", { cache: "no-store", signal });
         if (oRes.ok) {
           const overview = await oRes.json();
+          if (signal.aborted) return;
           for (const item of overview) {
             if (item.alert_count > 0 && item.symbol !== symbol) {
               let shouldAlert = false;
@@ -2309,22 +2217,16 @@ if(typeof document!=="undefined"){
               else if (alertScope === "core" && CORE_SYMBOLS.includes(item.symbol)) shouldAlert = true;
               else if (alertScope === "all") shouldAlert = true;
 
-              const alt = item.latest_alert || {
-                anomaly_score: item.threshold ? item.threshold * 1.3 : 15.0,
-                threshold: item.threshold,
-                bar_end_utc: item.timestamp,
-                anomaly_type: "point",
-                pct_change: item.change
-              };
-
-              const alertTime = alt.bar_end_utc || item.timestamp;
+              const alt = item.latest_alert;
+              if (!alt) continue;
+              const alertTime = alt.bar_end_utc;
               if (shouldAlert && claimAlertNotification(item.symbol, alt, item.timestamp)) {
                 playAlertChime();
                 const diag = diagnoseAnomalyProblem(alt, { close: item.close }, item.symbol);
                 showToast(
                   `Cảnh báo bất thường ${item.symbol}`,
-                  `Mã đang theo dõi <strong>${item.symbol}</strong> (${item.company_name}) phát hiện <strong>${diag.severityTag}</strong> lúc ${diag.time}:
-                   <div class="toast-problem-box">${diag.summaryHtml}</div>`,
+                  `${UI.dateTime(alertTime)} · <strong>${diag.severityTag}</strong>
+                   <p class="toast-detail">${diag.summaryHtml}</p>`,
                   true,
                   () => focusAnomalyOnChart(item.symbol, alertTime, alt)
                 );
@@ -2339,29 +2241,36 @@ if(typeof document!=="undefined"){
   function applyQuotesToDOM(quotes){
     if(!quotes)return;
     document.querySelectorAll(".symbol").forEach(btn=>{
-      const sym=btn.dataset.symbol;const q=quotes[sym];if(!q)return;
+      const sym=btn.dataset.symbol;
+      const board=vietstockSnapshot.quotes?.[sym];
+      const quote=quotes[sym];
+      const q=quote?.close > 0 && Date.parse(quote.timestamp) <= Date.now() ? quote : null;
       const pEl=btn.querySelector(".symbol-price");const dEl=btn.querySelector(".symbol-delta");const tEl=btn.querySelector(".symbol-time");const spark=btn.querySelector(".quote-spark");
-      const rawClose=q.close;const displayPrice=rawClose>1000?rawClose/1000:rawClose;
+      const rawClose = board ? board.close : q?.close;
+      const displayPrice = board || rawClose > 1000 ? rawClose / 1000 : rawClose;
+      const priceSource = board ? "vietstock" : "monitor";
       if(pEl){
         const prev=btn.dataset.prevClose?parseFloat(btn.dataset.prevClose):null;
-        pEl.textContent=num(displayPrice,2);
-        if(prev!==null&&Math.abs(prev-displayPrice)>0.001){
+        pEl.textContent=displayPrice > 0 ? num(displayPrice,2) : "—";
+        if(displayPrice > 0 && prev!==null && btn.dataset.priceSource === priceSource && Math.abs(prev-displayPrice)>0.001){
           pEl.classList.remove("flash-up","flash-down");void pEl.offsetWidth;
           pEl.classList.add(displayPrice>prev?"flash-up":"flash-down");
         }
-        btn.dataset.prevClose=String(displayPrice);
+        if (displayPrice > 0) btn.dataset.prevClose=String(displayPrice);
+        else delete btn.dataset.prevClose;
+        btn.dataset.priceSource = priceSource;
       }
       if(dEl){
-        const change=q.change;
-        dEl.textContent=(change>=0?"+":"")+num(change,2)+"%";
-        dEl.className="symbol-delta "+(change>=0?"positive":"negative");
+        const change=board ? board.change_pct : q?.change;
+        dEl.textContent=displayPrice > 0 ? boardChange(change, "%") : "";
+        dEl.className="symbol-delta "+(change>0?"positive":change<0?"negative":"");
       }
-      if(tEl&&q.timestamp){
-        const dt=new Date(q.timestamp);
-        const timeStr=dt.toLocaleTimeString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit"});
-        tEl.textContent="Đến "+timeStr;
+      if(tEl) {
+        tEl.textContent=board ? "Vietstock" : q ? "Nến · " + UI.dateTime(q.timestamp) : "Chưa có giá";
+        tEl.title=board ? "Vietstock · Tải lúc " + UI.dateTime(vietstockSnapshot.fetched_at) : "";
       }
-      if(spark&&q.spark&&q.spark.length>=2){
+      if(spark) spark.style.display=board || !(q?.spark?.length >= 2) ? "none" : "";
+      if(spark&&!board&&q?.spark?.length>=2){
         const values=q.spark;const path=spark.querySelector(".spark-line");const area=spark.querySelector(".spark-area");
         const min=Math.min(...values),max=Math.max(...values),span=Math.max(max-min,0.001),n=values.length;
         const x=i=>4+(i*142)/(n-1),y=v=>48-((v-min)/span)*40;
@@ -2373,21 +2282,70 @@ if(typeof document!=="undefined"){
     });
   }
 
-  function schedule(){clearTimeout(timer);if(!disposed)timer=setTimeout(()=>{if(document.hidden)schedule();else refresh();},1000);}
+  async function refreshVietstockBoard() {
+    if (disposed) return;
+    try {
+      if (document.hidden) return;
+      const response = await fetch("/api/monitor/vietstock", {
+        cache: "no-store", signal: AbortSignal.timeout(14000),
+      });
+      vietstockSnapshot = response.ok ? await response.json() : {};
+    } catch {
+      vietstockSnapshot = {};
+    } finally {
+      if (!disposed) {
+        updateVietstockQuotePanel();
+        applyQuotesToDOM(quotesCache);
+        vietstockTimer = setTimeout(refreshVietstockBoard, 60000);
+      }
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!disposed && !document.hidden) {
+      timer = setTimeout(refresh, hasLiveFeed() ? LIVE_REFRESH_MS : SAVED_REFRESH_MS);
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTimeout(timer);
+    else refresh();
+  });
   async function refresh(changed=false){
     if(disposed||busy&&!changed)return;
     clearTimeout(timer);activeController?.abort();
     const id=++requestId,requestedModel=model,requestedSymbol=symbol;busy=true;$("refresh-monitor").disabled=true;
     const controller=new AbortController();activeController=controller;const timeout=setTimeout(()=>controller.abort(),10000);
-    if(changed)render({state:"LOADING",source_mode:"NO_SESSION",bars:[],events:[],forecasts:[],message:"Đang đọc snapshot riêng. Không chấm lại hoặc mở nguồn dữ liệu."});
+    if(changed) {
+      workspaceProfile?.rememberSymbol(symbol);
+      lastMonitorPayload = null;
+      monitorConnected = false;
+      render({state:"LOADING",source_mode:"NO_SESSION",bars:[],events:[],forecasts:[]});
+    }
     try{
       const response=await fetch(monitorRoute(requestedModel,requestedSymbol),{signal:controller.signal,cache:"no-store"});
       if(!response.ok)throw Error("Trạng thái local không qua kiểm tra");
-      const value=await response.json();
-      if(!disposed&&id===requestId&&requestedModel===model&&requestedSymbol===symbol)render(value);
-      await updateWatchlistQuotes();
+      const payload=await response.text();
+      if (disposed || id!==requestId || requestedModel!==model || requestedSymbol!==symbol) return;
+      monitorConnected = true;
+      if (payload !== lastMonitorPayload) {
+        render(JSON.parse(payload));
+        lastMonitorPayload = payload;
+      } else {
+        updateMonitorSource();
+      }
+      if (observerMode) await updateMarketOverview(controller.signal);
+      else await updateWatchlistQuotes(controller.signal);
     }catch(error){
-      if(!disposed&&id===requestId){text("state-heading","Không kiểm tra được dữ liệu");text("state-message",current?.bars?.length?"Đang giữ dữ liệu lần kiểm tra trước. Chọn Làm mới để thử lại.":"Chọn Làm mới để thử lại; chưa có kết quả được xác minh.");text("monitor-artifact","Chưa xác minh lần đọc này");}
+      if(!disposed&&id===requestId){
+        lastMonitorPayload = null;
+        monitorConnected = false;
+        updateMonitorSource();
+        text("state-heading","Không kiểm tra được dữ liệu");
+        text("monitor-model-status","Không kiểm tra được dữ liệu");
+        text("state-message",current?.bars?.length?"Đang giữ dữ liệu lần kiểm tra trước. Chọn Làm mới để thử lại.":"Chọn Làm mới để thử lại.");
+        text("monitor-artifact","Chưa xác minh lần đọc này");
+      }
     }finally{
       clearTimeout(timeout);
       if(!disposed&&id===requestId){busy=false;activeController=null;$("refresh-monitor").disabled=false;schedule();}
@@ -2451,16 +2409,6 @@ if(typeof document!=="undefined"){
         localStorage.setItem(STORAGE_KEY_TRACKED, JSON.stringify(trackedSymbols));
       }
 
-      if (!quotesCache[val]) {
-        quotesCache[val] = {
-          close: 50.0,
-          change: 0.8,
-          timestamp: new Date().toISOString(),
-          spark: [49.2, 49.5, 49.3, 49.7, 50.0, 49.8, 50.2, 50.0],
-          bars_count: 8,
-        };
-      }
-
       symbol = val;
       const symSelect = $("monitor-symbol-select");
       if (symSelect) symSelect.value = val;
@@ -2473,6 +2421,7 @@ if(typeof document!=="undefined"){
       }
 
       renderSymbols();
+      closeCompactWatchlist();
       refresh(true);
       showToast(
         isNew ? "Đã thêm mã mới " + val : "Đã theo dõi " + val,
@@ -2520,30 +2469,23 @@ if(typeof document!=="undefined"){
   });
 
   // --- MARKET OVERVIEW TABLE (35 SYMBOLS) ---
-  async function updateMarketOverview() {
+  async function updateMarketOverview(signal) {
     const tbody = $("market-overview-body");
     if (!tbody) return;
     try {
-      const res = await fetch("/api/monitor/overview", { cache: "no-store" });
+      const res = await fetch("/api/monitor/overview", { cache: "no-store", signal });
       if (!res.ok) throw new Error();
       const data = await res.json();
-      if (!data || !data.length) throw new Error();
-      renderMarketOverviewRows(data);
+      if (signal?.aborted) return;
+      const rows = data.filter(item => Date.parse(item.timestamp) <= Date.now());
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Chưa có dữ liệu tổng quan.</td></tr>';
+        return;
+      }
+      if (observerMode) rows.sort((a, b) => b.alert_count - a.alert_count || Math.abs(b.change) - Math.abs(a.change));
+      renderMarketOverviewRows(rows);
     } catch (e) {
-      const fallbackData = EXPANDED_SYMBOLS.map(s => {
-        const q = quotesCache[s] || {};
-        return {
-          symbol: s,
-          company_name: companyNames[s] || s,
-          sector: names[s] || "Doanh nghiệp",
-          close: q.close || 0,
-          change: q.change || 0,
-          threshold: DEFAULT_THRESHOLDS[s] || 11.0,
-          alert_count: 0,
-          status: "Bình thường",
-        };
-      });
-      renderMarketOverviewRows(fallbackData);
+      if (!signal?.aborted) tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">Không tải được dữ liệu tổng quan.</td></tr>';
     }
   }
 
@@ -2567,15 +2509,17 @@ if(typeof document!=="undefined"){
       logo.height = 20;
       logo.src = companyLogos[item.symbol] || `/logos/${item.symbol}.png`;
       logo.onerror = () => { logo.style.visibility = "hidden"; };
-      const strong = document.createElement("strong");
-      strong.textContent = item.symbol;
-      tdSym.append(logo, strong);
+      const selectSymbol = document.createElement("button");
+      selectSymbol.type = "button";
+      selectSymbol.className = "quiet profile-symbol-button";
+      selectSymbol.textContent = item.symbol;
+      tdSym.append(logo, selectSymbol);
 
       const tdName = document.createElement("td");
-      tdName.textContent = item.company_name;
+      tdName.textContent = item.company_name || companyNames[item.symbol] || item.symbol;
 
       const tdSec = document.createElement("td");
-      tdSec.textContent = item.sector;
+      tdSec.textContent = item.sector || "—";
 
       const tdPrice = document.createElement("td");
       tdPrice.textContent = num(pDisp, 2);
@@ -2585,25 +2529,30 @@ if(typeof document!=="undefined"){
       tdChange.className = chgClass;
 
       const tdThresh = document.createElement("td");
-      tdThresh.textContent = num(item.threshold, 4);
+      tdThresh.textContent = item.threshold == null ? "—" : num(item.threshold, 4);
 
       const tdAlerts = document.createElement("td");
-      tdAlerts.textContent = String(item.alert_count);
+      tdAlerts.textContent = item.alert_count == null ? "—" : String(item.alert_count);
 
       const tdStatus = document.createElement("td");
       const badge = document.createElement("span");
       badge.className = "metric-badge " + (item.alert_count > 0 ? "negative" : "positive");
-      badge.textContent = item.alert_count > 0 ? "🚨 Cần rà soát" : "Bình thường";
+      badge.textContent = item.status || (item.alert_count > 0 ? "Cần rà soát" : "Chưa có cảnh báo");
       tdStatus.append(badge);
 
       tr.append(tdSym, tdName, tdSec, tdPrice, tdChange, tdThresh, tdAlerts, tdStatus);
 
-      tr.addEventListener("click", () => {
+      selectSymbol.addEventListener("click", () => {
         symbol = item.symbol;
         const symSelect = $("monitor-symbol-select");
         if (symSelect && symSelect.value !== symbol) symSelect.value = symbol;
         renderSymbols();
         refresh(true);
+        if (observerMode) {
+          const heading = $("vs-header-symbol");
+          heading.focus({ preventScroll: true });
+          heading.scrollIntoView({ block: "start" });
+        }
       });
 
       return tr;
@@ -2629,25 +2578,10 @@ if(typeof document!=="undefined"){
 
       try {
         const lastBarUtc = current?.bars?.at(-1)?.timestamp || new Date().toISOString();
-        const res = await fetch("/api/v1/review/label", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-API-Token": "secret-pilot-token",
-          },
-          body: JSON.stringify({
-            item_id: `bar_${symbol}_${Date.now()}`,
-            item_type: "bar",
-            symbol: symbol,
-            bar_end_utc: lastBarUtc,
-            label: chosenLabel,
-            reviewer_id: reviewer,
-            comment: comment,
-            blind_mode: isBlind,
-            model_version: "v2",
-          }),
+        await window.StockMonitorWorkspace.saveReview({
+          symbol, bar_end_utc: lastBarUtc, label: chosenLabel,
+          reviewer_id: reviewer, comment, blind_mode: isBlind, model_version: "v2",
         });
-        if (!res.ok) throw new Error("Lỗi HTTP " + res.status);
         if (feedback) {
           feedback.textContent = "✅ Đã lưu nhãn thành công vào sổ nhật ký rà soát!";
           feedback.style.color = "var(--up)";
@@ -2678,7 +2612,7 @@ if(typeof document!=="undefined"){
         selected: "Chỉ mã đang xem (" + symbol + ")",
         tracked: "Các mã tôi theo dõi (" + trackedSymbols.join(", ") + ")",
         core: "3 mã trọng tâm (FPT, HPG, VCB)",
-        all: "Toàn bộ 35 mã thị trường"
+        all: "Toàn bộ mã"
       };
       showToast("Đã đổi phạm vi cảnh báo", `Hệ thống sẽ chỉ phát cảnh báo & chuông cho: <strong>${labelMap[alertScope]}</strong>.`, false);
     });
@@ -2703,10 +2637,9 @@ if(typeof document!=="undefined"){
     btnSimAlert.addEventListener("click", async () => {
       btnSimAlert.disabled = true;
       try {
-        const res = await fetch(`/api/monitor/simulate-spike?symbol=${symbol}`, { method: "POST" });
-        if (res.ok) {
-          const data = await res.json();
-          await refresh(true);
+        const threshold = DEFAULT_THRESHOLDS[symbol] || 11;
+        const data = { anomaly_score: threshold * 2.85, threshold };
+        {
           playAlertChime();
           const targetTime = current?.bars?.at(-1)?.timestamp || new Date().toISOString();
           const altObj = {
@@ -2717,15 +2650,13 @@ if(typeof document!=="undefined"){
           };
           const diag = diagnoseAnomalyProblem(altObj, current?.bars?.at(-1), symbol);
           showToast(
-            `Kích hoạt cảnh báo ${symbol}`,
+            `Cảnh báo thử nghiệm · ${symbol}`,
             `Đã mô phỏng 1 xung bất thường cực đại cho <strong>${symbol}</strong>:
-             <div class="toast-problem-box">${diag.summaryHtml}</div>`,
+             <p class="toast-detail">${diag.summaryHtml}</p>`,
             true,
             () => focusAnomalyOnChart(symbol, targetTime, altObj)
           );
           focusAnomalyOnChart(symbol, targetTime, altObj);
-        } else {
-          showToast("Lỗi kích hoạt", "Không thể kích hoạt cảnh báo thử nghiệm.", false);
         }
       } catch (err) {
         showToast("Lỗi kết nối", err.message, false);
@@ -2938,7 +2869,7 @@ if(typeof document!=="undefined"){
     if (btn && menu) {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (menu.hidden) openChartTypeMenu(false);
+        if (menu.hidden) openChartTypeMenu(e.detail === 0);
         else closeChartTypeMenu(false);
       });
 
@@ -3053,7 +2984,7 @@ if(typeof document!=="undefined"){
         infoBtn.setAttribute("aria-selected", "false");
         if (infoContent) infoContent.hidden = true;
         if (tradesContent) tradesContent.hidden = false;
-        renderTradeTicks();
+        updateVietstockQuotePanel();
       });
     }
 
@@ -3112,11 +3043,32 @@ if(typeof document!=="undefined"){
   }
 
   setupVietstockControls();
-  setupPaperTrading();
+  if (!observerMode && !investorMode) setupPaperTrading();
+  if (investorMode) {
+    text("monitor-heading", "Theo dõi danh mục");
+    $("filter-all-symbols").setAttribute("aria-pressed", "false");
+    $("filter-tracked-symbols").setAttribute("aria-pressed", "true");
+    $("alert-scope").value = "tracked";
+  }
+  if (observerMode) {
+    text("monitor-heading", "Quan sát thị trường");
+    const overview = $("profile-market-overview");
+    const market = $("pane-market");
+    market.removeAttribute("role");
+    market.removeAttribute("aria-labelledby");
+    market.hidden = false;
+    overview.append(market);
+    overview.hidden = false;
+  }
+  if (workspaceMode === "research" && location.hash === "#pane-journal") {
+    $("tab-btn-journal").click();
+    requestAnimationFrame(() => $("pane-journal").scrollIntoView({ block: "start" }));
+  }
   renderSymbols();
   const observer=new ResizeObserver(()=>draw());observer.observe($("monitor-chart"));
   window.addEventListener('stock-chart-layout',draw);
-  window.addEventListener("pagehide",()=>{disposed=true;requestId++;clearTimeout(timer);activeController?.abort();observer.disconnect();});
-  window.addEventListener("pageshow",event=>{if(event.persisted){disposed=false;busy=false;observer.observe($("monitor-chart"));refresh();}});
+  window.addEventListener("pagehide",()=>{disposed=true;requestId++;clearTimeout(timer);clearTimeout(vietstockTimer);activeController?.abort();observer.disconnect();});
+  window.addEventListener("pageshow",event=>{if(event.persisted){disposed=false;busy=false;observer.observe($("monitor-chart"));refresh();refreshVietstockBoard();}});
   refresh();
-}
+  refreshVietstockBoard();
+});

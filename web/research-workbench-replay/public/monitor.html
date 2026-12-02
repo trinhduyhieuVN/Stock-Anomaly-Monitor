@@ -42,17 +42,6 @@
   color: #94a3b8;
 }
 
-.vs-badge-exchange {
-  display: inline-block;
-  padding: 2px 6px;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 4px;
-  background: #e0e7ff;
-  color: #3730a3;
-  margin-left: 4px;
-}
-
 .vietstock-modal-actions {
   display: flex;
   align-items: center;
@@ -1278,7 +1267,6 @@ body[data-sidebar-collapsed="true"] main.workspace {
   .vietstock-modal-actions .tracking-label-text { display: none !important; }
   .vietstock-modal-actions .tracking-checkbox-label { padding: 5px 8px !important; margin: 0 !important; }
   .vs-toggle-sidebar-btn, .vs-quote-btn { white-space: nowrap; }
-  .live-status-badge { font-size: 11px !important; padding: 4px 8px !important; }
   .vs-expand-btn { font-size: 11.5px !important; padding: 4px 8px !important; }
 }
 
@@ -1357,12 +1345,45 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
   .paper-dialog { padding: 20px; }
 }
 
+.monitor-watchlist-toggle { display: none; }
+.monitor-feed-status {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.monitor-feed-status[data-live="true"] { color: var(--accent); }
+.monitor-page .vietstock-modal-actions { flex-wrap: wrap; min-width: 0; }
+.monitor-page .vietstock-modal-header { flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  body.monitor-page { padding: 0; }
+  .monitor-page .app-shell { display: block; border-radius: 0; }
+  .monitor-page .sidebar { padding: 12px; border: 0; border-bottom: 1px solid var(--line); }
+  .monitor-page .sidebar .session-panel,
+  .monitor-page .sidebar-bottom { display: none; }
+  .monitor-page .main-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px; }
+  .monitor-page .main-nav a { min-height: 44px; }
+  .monitor-watchlist-toggle { display: inline-flex; align-items: center; min-height: 44px; }
+  .monitor-page #sidebar-watchlist-host:has(.monitor-watchlist-toggle[aria-expanded="false"]) #watchlist { display: none; }
+  .monitor-page .sidebar .watchlist { margin-top: 12px; }
+  .monitor-page #symbols { max-height: min(48vh, 440px); }
+  .monitor-page #btn-toggle-sidebar { display: none !important; }
+  .monitor-page .vs-chart-topbar :is(.vs-tf-btn, .vs-tool-btn, .vs-icon-btn, .vs-fav-type-btn) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
   </style>
   <script src="/lightweight-charts.standalone.production.js"></script>
   <script defer src="/ui-copy.js"></script>
+  <script defer src="/supabase.js"></script><script defer src="/workspace-profile.js"></script>
   <script defer src="/monitor.js"></script>
 </head>
-<body class="replay-wide">
+<body class="replay-wide monitor-page">
 <div id="toast-container" class="toast-container" aria-live="polite"></div>
 <a class="skip" href="#monitor-heading">Đến phần theo dõi</a>
 <div class="app-shell">
@@ -1371,36 +1392,38 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
     <div class="session-panel"><span>Nguồn dữ liệu</span><strong id="monitor-mode">Chưa có dữ liệu</strong><span>Nến 5 phút đã đóng</span></div>
     <nav class="main-nav" aria-label="Nội dung nghiên cứu">
       <a href="/monitor" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Theo dõi</a>
-      <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg>Replay</a>
+      <a href="/replay" data-workspace-replay-link><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7Z"/></svg>Replay</a>
+      <a href="/news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8m-8 4h5"/></svg>Tin tức</a>
     </nav>
     <div id="sidebar-watchlist-host">
+      <button class="quiet monitor-watchlist-toggle" id="monitor-watchlist-toggle" type="button" aria-expanded="false" aria-controls="watchlist">Danh mục cổ phiếu</button>
       <section id="watchlist" class="watchlist" aria-labelledby="watchlist-heading">
-        <div class="rail-heading"><h1 id="watchlist-heading">Cổ phiếu theo dõi</h1><span id="symbol-count">35 mã</span></div>
+        <div class="rail-heading"><h1 id="watchlist-heading">Cổ phiếu theo dõi</h1><span id="symbol-count"></span></div>
         <div class="watchlist-filter-tabs" role="group" aria-label="Lọc danh sách mã" style="display:flex;gap:6px;margin-bottom:8px;">
-          <button id="filter-all-symbols" class="quiet" aria-pressed="true" style="font-size:12px;padding:3px 8px;min-height:28px;border-radius:6px;border:1px solid var(--line);">Tất cả 35 mã</button>
+          <button id="filter-all-symbols" class="quiet" aria-pressed="true" style="font-size:12px;padding:3px 8px;min-height:28px;border-radius:6px;border:1px solid var(--line);">Tất cả</button>
           <button id="filter-tracked-symbols" class="quiet" aria-pressed="false" style="font-size:12px;padding:3px 8px;min-height:28px;border-radius:6px;border:1px solid var(--line);">⭐ Đang theo dõi</button>
           <button id="filter-core-symbols" class="quiet" aria-pressed="false" style="font-size:12px;padding:3px 8px;min-height:28px;border-radius:6px;border:1px solid var(--line);">3 mã chính</button>
         </div>
         <form id="add-symbol-form" class="add-symbol-bar" role="search" aria-label="Thêm mã cổ phiếu theo dõi">
-          <input id="new-symbol-input" type="text" placeholder="Thêm mã (VD: REE, DXG...)" maxlength="8" autocomplete="off" spellcheck="false">
+          <input id="new-symbol-input" type="text" aria-label="Thêm mã cổ phiếu" placeholder="Thêm mã (VD: REE, DXG...)" maxlength="8" autocomplete="off" spellcheck="false">
           <button id="btn-add-new-symbol" type="submit">+ Thêm</button>
         </form>
         <div class="search-field" style="margin-bottom: 10px; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--surface);">
           <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
           <span class="sr-only">Tìm mã cổ phiếu</span>
-          <input id="search" type="search" placeholder="Tìm FPT, HPG, VCB…" autocomplete="off" style="font-size:13px;padding:4px 6px;min-height:32px;border:none;">
+          <input id="search" type="search" aria-label="Tìm mã trong danh mục" placeholder="Tìm FPT, HPG, VCB…" autocomplete="off" style="font-size:13px;padding:4px 6px;min-height:32px;border:none;">
         </div>
         <div id="symbols" role="group" aria-label="Danh sách mã cổ phiếu" tabindex="0"></div>
         <p id="no-symbols" class="empty" hidden>Không có mã phù hợp. Xóa nội dung tìm kiếm để xem lại.</p>
         <p id="quote-status" class="quote-status" role="status"></p>
       </section>
     </div>
-    <div class="sidebar-bottom"><span class="local-dot" aria-hidden="true"></span>Chỉ trên máy này</div>
+    <div class="sidebar-bottom"><span class="local-dot" aria-hidden="true"></span>Stock Monitor</div>
   </aside>
   <main class="workspace">
     <header class="topbar monitor-topbar">
       <h1 id="monitor-heading" tabindex="-1">Theo dõi</h1>
-      <span class="workspace-name" style="margin-right:auto;margin-left:12px;">Realtime</span>
+      <span class="workspace-name" style="margin-right:auto;margin-left:12px;">Theo dõi cổ phiếu</span>
       <label class="monitor-symbol-choice" for="monitor-symbol-select">
         <span>Mã cổ phiếu</span>
         <select id="monitor-symbol-select">
@@ -1445,10 +1468,10 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
       <label class="alert-scope-choice" for="alert-scope">
         <span>🔔 Nhận cảnh báo cho</span>
         <select id="alert-scope">
-          <option value="tracked" selected>⭐ Các mã theo dõi (Custom Watchlist)</option>
+          <option value="tracked" selected>⭐ Các mã theo dõi</option>
           <option value="selected">📌 Chỉ mã đang xem</option>
           <option value="core">⭐ 3 mã trọng tâm (FPT, HPG, VCB)</option>
-          <option value="all">🌐 Toàn bộ 35 mã</option>
+          <option value="all">Toàn bộ mã</option>
         </select>
       </label>
       <button id="alert-sound-toggle" class="quiet" title="Bật/Tắt chuông âm thanh cảnh báo" aria-pressed="true" style="display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:13px;border-radius:8px;border:1px solid var(--line);margin-left:4px;">
@@ -1458,14 +1481,16 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
         <span class="model-badge-icon">🧠</span>
         <div class="model-badge-text">
           <span class="model-badge-label">Mô hình AI:</span>
-          <strong>GRU12 (Chính thức)</strong>
+          <strong>GRU12 mặc định</strong>
         </div>
         <select id="monitor-model" style="display:none;"><option value="full" selected>GRU12 · điểm / đoạn</option></select>
       </div>
       <button id="refresh-monitor" class="quiet">Làm mới</button>
+      <a class="workspace-account-link" href="/account" data-workspace-account hidden>Đăng nhập</a>
     </header>
     <div class="sourcebar"><span id="monitor-source-status" role="status">Đang kiểm tra dữ liệu…</span><span class="source-date">UTC+7</span></div>
     <div class="monitor-content">
+      <section id="profile-market-overview" aria-label="Tổng quan thị trường" hidden></section>
       <section class="monitor-state" aria-labelledby="state-heading"><div><h2 id="state-heading">Đang đọc trạng thái</h2><p id="state-message" role="status">Mở trang không tự khởi chạy nguồn dữ liệu.</p></div><span id="poll-count"></span></section>
       <div class="workbench">
         <section class="chart-panel" aria-labelledby="monitor-symbol">
@@ -1473,10 +1498,9 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
           <div class="vietstock-card-container">
             <div class="vietstock-modal-header">
               <div class="vietstock-modal-title">
-                <span id="vs-header-symbol">FPT</span>
+                <span id="vs-header-symbol" tabindex="-1">FPT</span>
                 <span class="vs-modal-dash">-</span>
                 <span id="vs-header-name">Tập đoàn FPT</span>
-                <span class="vs-badge-exchange">HOSE</span>
               </div>
               <div class="vietstock-modal-actions">
                 <label class="vs-toggle-sidebar-btn vs-quote-btn" for="vs-quote-toggle" title="Mở bảng giá · khớp lệnh (không chiếm chỗ biểu đồ)">
@@ -1486,10 +1510,10 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                 </label>
                 <button id="btn-toggle-sidebar" class="vs-toggle-sidebar-btn" title="Thu gọn/Hiện danh mục bên trái">⮜ Danh mục</button>
                 <label class="tracking-checkbox-label" for="track-stock-checkbox" title="Bật/Tắt theo dõi mã này để nhận cảnh báo bất thường" style="margin: 0 4px; font-size:12.5px; cursor:pointer; display:flex; align-items:center; gap:5px;">
-                  <input type="checkbox" id="track-stock-checkbox">
-                  <span class="tracking-label-text">⭐ Theo dõi cảnh báo</span>
+                  <input type="checkbox" id="track-stock-checkbox" aria-label="Theo dõi cảnh báo cho mã này">
+                  <span class="tracking-label-text">Theo dõi cảnh báo</span>
                 </label>
-                <div class="live-status-badge"><span class="pulse-dot"></span><span>TRỰC TIẾP</span></div>
+                <span class="monitor-feed-status" id="monitor-feed-status">Đang đọc dữ liệu</span>
                 <button id="monitor-expand" class="quiet chart-expand vs-expand-btn" data-chart-expand aria-pressed="false" title="Mở rộng / Toàn màn hình">⛶ Mở rộng</button>
               </div>
             </div>
@@ -1501,7 +1525,7 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                 <!-- 2 Tab: Thông tin & Khớp lệnh -->
                 <div class="vs-tabs" role="tablist">
                   <button class="vs-tab-btn active" id="vs-tab-info" role="tab" aria-selected="true">Thông tin</button>
-                  <button class="vs-tab-btn" id="vs-tab-trades" role="tab" aria-selected="false">Khớp lệnh</button>
+                  <button class="vs-tab-btn" id="vs-tab-trades" role="tab" aria-selected="false">Khớp gần nhất</button>
                 </div>
 
                 <div id="vs-panel-info-content">
@@ -1509,26 +1533,26 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                   <div class="vs-price-boxes">
                     <div class="vs-box vs-box-ref" title="Giá Tham chiếu">
                       <div class="vs-box-lbl">Tham chiếu</div>
-                      <div class="vs-box-val" id="vs-ref-price">57.00</div>
+                      <div class="vs-box-val" id="vs-ref-price">—</div>
                     </div>
                     <div class="vs-box vs-box-ceil" title="Giá Trần (+7%)">
                       <div class="vs-box-lbl">Giá trần</div>
-                      <div class="vs-box-val" id="vs-ceil-price">60.90</div>
+                      <div class="vs-box-val" id="vs-ceil-price">—</div>
                     </div>
                     <div class="vs-box vs-box-floor" title="Giá Sàn (-7%)">
                       <div class="vs-box-lbl">Giá sàn</div>
-                      <div class="vs-box-val" id="vs-floor-price">53.10</div>
+                      <div class="vs-box-val" id="vs-floor-price">—</div>
                     </div>
                   </div>
 
                   <!-- Khối Giá hiện tại & Biến động -->
                   <div class="vs-live-price-wrap">
-                    <div class="vs-live-price" id="vs-live-price">57.04</div>
+                    <div class="vs-live-price" id="vs-live-price">—</div>
                     <div class="vs-live-change" id="vs-live-change">
-                      <span id="vs-price-arrow">▲</span>
-                      <span id="vs-price-diff">+0.04</span>
+                      <span id="vs-price-arrow">—</span>
+                      <span id="vs-price-diff">—</span>
                       <span class="vs-diff-pipe">|</span>
-                      <span id="vs-price-pct">+0.07%</span>
+                      <span id="vs-price-pct">—</span>
                     </div>
                   </div>
 
@@ -1536,15 +1560,15 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                   <div class="vs-ohlc-grid">
                     <div class="vs-ohlc-item">
                       <span class="vs-ohlc-lbl">Mở cửa</span>
-                      <strong class="vs-ohlc-val" id="vs-open-val">56.90</strong>
+                      <strong class="vs-ohlc-val" id="vs-open-val">—</strong>
                     </div>
                     <div class="vs-ohlc-item">
                       <span class="vs-ohlc-lbl">Cao nhất</span>
-                      <strong class="vs-ohlc-val" id="vs-high-val">57.10</strong>
+                      <strong class="vs-ohlc-val" id="vs-high-val">—</strong>
                     </div>
                     <div class="vs-ohlc-item">
                       <span class="vs-ohlc-lbl">Thấp nhất</span>
-                      <strong class="vs-ohlc-val" id="vs-low-val">56.85</strong>
+                      <strong class="vs-ohlc-val" id="vs-low-val">—</strong>
                     </div>
                   </div>
 
@@ -1552,11 +1576,11 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                   <div class="vs-stat-row">
                     <div class="vs-stat-col">
                       <span class="vs-stat-lbl">Tổng KL</span>
-                      <strong class="vs-stat-val" id="vs-total-vol">4,966,800</strong>
+                      <strong class="vs-stat-val" id="vs-total-vol">—</strong>
                     </div>
                     <div class="vs-stat-col">
                       <span class="vs-stat-lbl">Tổng GT</span>
-                      <strong class="vs-stat-val" id="vs-total-val">283.3 tỷ</strong>
+                      <strong class="vs-stat-val" id="vs-total-val">—</strong>
                     </div>
                   </div>
 
@@ -1564,11 +1588,11 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                   <div class="vs-stat-row">
                     <div class="vs-stat-col">
                       <span class="vs-stat-lbl">NN mua</span>
-                      <span class="vs-stat-val" id="vs-foreign-buy">452,100</span>
+                      <span class="vs-stat-val" id="vs-foreign-buy">—</span>
                     </div>
                     <div class="vs-stat-col">
                       <span class="vs-stat-lbl">NN bán</span>
-                      <span class="vs-stat-val" id="vs-foreign-sell">318,400</span>
+                      <span class="vs-stat-val" id="vs-foreign-sell">—</span>
                     </div>
                   </div>
 
@@ -1583,16 +1607,13 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                           <th class="vs-col-kl">KL bán</th>
                         </tr>
                       </thead>
-                      <tbody id="vs-orderbook-body">
-                        <tr><td>17,700</td><td class="vs-c-up">57.00</td><td class="vs-c-up">57.10</td><td>14,400</td></tr>
-                        <tr><td>3,400</td><td class="vs-c-ref">56.90</td><td class="vs-c-up">57.20</td><td>43,100</td></tr>
-                        <tr><td>24,400</td><td class="vs-c-down">56.80</td><td class="vs-c-up">57.30</td><td>1,800</td></tr>
-                      </tbody>
+                      <tbody id="vs-orderbook-body"></tbody>
                     </table>
                   </div>
 
                   <div class="vs-footer-note">
-                    Giá x 1000 VNĐ. Khối lượng x 10 cổ phiếu.
+                    <div id="vs-board-source">Đang tải dữ liệu Vietstock…</div>
+                    Giá tính theo nghìn đồng. Khối lượng tính theo cổ phiếu.
                   </div>
                 </div>
 
@@ -1601,7 +1622,6 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                   <table class="vs-trades-table">
                     <thead>
                       <tr>
-                        <th>Thời gian</th>
                         <th>Giá khớp</th>
                         <th>Khối lượng</th>
                         <th>+/-</th>
@@ -1692,7 +1712,7 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                     <!-- HUD hiển thị thông tin nến và chỉ số trên biểu đồ -->
                     <div class="vs-chart-hud" id="vs-chart-hud">
                       <div class="vs-hud-primary">
-                        <strong id="vs-hud-title">FPT · 5m · HOSE</strong>
+                        <strong id="vs-hud-title">FPT · 5m</strong>
                         <span class="vs-hud-ohlc" id="vs-hud-ohlc">
                           <span>O <b id="vs-hud-o">--</b></span>
                           <span>H <b id="vs-hud-h">--</b></span>
@@ -1816,13 +1836,12 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
 
           <div class="operator-banner" role="region" aria-label="Trạng thái nến 5 phút">
             <div class="operator-banner-header">
-              <span class="pulse-dot"></span>
-              <strong id="operator-banner-status">BÌNH THƯỜNG — LIVE FEED ĐANG HOẠT ĐỘNG (REALTIME ENGINE)</strong>
+              <strong id="operator-banner-status">Đang đọc dữ liệu</strong>
             </div>
             <div class="operator-banner-grid">
-              <div><span>Nến đóng mới nhất:</span> <strong id="banner-latest-bar">Chưa có</strong> · Phiên: <strong id="banner-phase">CONTINUOUS</strong></div>
-              <div><span>Quyền nguồn:</span> <strong>Local Verified · Hash Sealed</strong> · Gap: <strong id="banner-gap">0</strong> · Stale: <strong>không</strong></div>
-              <div><span>Trễ nguồn (L_provider):</span> <strong id="banner-lag-provider">0,00 s</strong> · Xử lý AI (L_internal): <strong id="banner-lag-internal">0,8 ms</strong> (Torch: <strong id="banner-inf-ms">1,25 ms</strong>)</div>
+              <div><span>Nến đóng mới nhất:</span> <strong id="banner-latest-bar">Chưa có</strong> · Phiên: <strong id="banner-phase">—</strong></div>
+              <div><span>Số khoảng thiếu nến:</span> <strong id="banner-gap">—</strong></div>
+              <div><span>Trễ nguồn (L_provider):</span> <strong id="banner-lag-provider">—</strong> · Xử lý AI (L_internal): <strong id="banner-lag-internal">—</strong> (Torch: <strong id="banner-inf-ms">—</strong>)</div>
             </div>
           </div>
 
@@ -1830,12 +1849,6 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
             <div class="instrument-identity">
               <img id="monitor-logo" class="company-logo" src="/logos/FPT.svg" width="72" height="44" alt="" hidden>
               <div><h2 id="monitor-symbol">Chưa có mã</h2><p id="monitor-day"></p></div>
-            </div>
-            <div class="instrument-actions">
-              <label class="tracking-checkbox-label" for="track-stock-checkbox" title="Bật/Tắt theo dõi mã này để nhận cảnh báo bất thường">
-                <input type="checkbox" id="track-stock-checkbox">
-                <span class="tracking-label-text">🔔 Theo dõi nhận cảnh báo</span>
-              </label>
             </div>
             <div class="last-price"><strong id="monitor-price">Chưa có giá</strong><span id="monitor-change"></span></div>
           </div>
@@ -1859,7 +1872,7 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
             <div class="metric-card">
               <div class="metric-card-label">GIÁ GẦN NHẤT &amp; BIẾN ĐỘNG</div>
               <div class="metric-card-value"><strong id="metric-latest-price">Chưa có</strong> <span class="metric-badge" id="metric-price-delta"></span></div>
-              <div class="metric-card-sub" id="metric-time-sub">Đang cập nhật realtime</div>
+              <div class="metric-card-sub" id="metric-time-sub">Chưa có nến</div>
             </div>
           </div>
 
@@ -1867,7 +1880,7 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
             <div class="analytics-tabs" role="tablist" aria-label="Phân tích chuyên sâu">
               <button id="tab-btn-window" class="analytics-tab-btn" role="tab" aria-selected="true" aria-controls="pane-window">📋 Cửa sổ quan sát 6 nến</button>
               <button id="tab-btn-alerts" class="analytics-tab-btn" role="tab" aria-selected="false" aria-controls="pane-alerts">🚨 Cảnh báo &amp; Tín hiệu mô hình</button>
-              <button id="tab-btn-market" class="analytics-tab-btn" role="tab" aria-selected="false" aria-controls="pane-market">📊 Toàn thị trường (35 mã)</button>
+              <button id="tab-btn-market" class="analytics-tab-btn" role="tab" aria-selected="false" aria-controls="pane-market">Tổng quan thị trường</button>
               <button id="tab-btn-journal" class="analytics-tab-btn" role="tab" aria-selected="false" aria-controls="pane-journal">📝 Rà soát điểm &amp; đoạn (Review)</button>
               <button id="tab-btn-guide" class="analytics-tab-btn" role="tab" aria-selected="false" aria-controls="pane-guide">ℹ️ Thuyết minh thông số &amp; Mô hình</button>
             </div>
@@ -1918,8 +1931,7 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
               <div class="alert-stats-grid">
                 <div class="alert-stat-card">
                   <div class="stat-card-title">TRẠNG THÁI SUY LUẬN AI</div>
-                  <div class="stat-card-val"><span class="pulse-dot"></span> <strong style="color:var(--up);">Đang hoạt động</strong></div>
-                  <div class="stat-card-sub">Torch Persistent GRU12 (~1,8 ms)</div>
+                  <div class="stat-card-val"><strong id="monitor-model-status">Đang đọc dữ liệu</strong></div>
                 </div>
                 <div class="alert-stat-card">
                   <div class="stat-card-title">ĐIỂM NẾN GẦN NHẤT</div>
@@ -1952,8 +1964,8 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
             <!-- Tab 3: Toàn thị trường 35 mã -->
             <div id="pane-market" class="analytics-pane" role="tabpanel" aria-labelledby="tab-btn-market" hidden>
               <div class="pane-header">
-                <h3>Tổng quan 35 mã cổ phiếu trong phiên</h3>
-                <p>Bảng theo dõi thời gian thực toàn bộ 35 mã cổ phiếu. Nhấp vào bất kỳ mã nào để chuyển xem biểu đồ chi tiết.</p>
+                <h3>Tổng quan các mã cổ phiếu</h3>
+                <p>Chọn mã để xem biểu đồ và dữ liệu của phiên đang mở.</p>
               </div>
               <div class="table-wrap">
                 <table class="analytics-table clickable-table">
@@ -1962,7 +1974,7 @@ body[data-chart-expanded="true"] .paper-panel { display: none; }
                       <th>Mã CP</th>
                       <th>Tên Doanh nghiệp</th>
                       <th>Ngành nghề</th>
-                      <th>Giá khớp (VND)</th>
+                      <th>Giá khớp (nghìn đồng)</th>
                       <th>Thay đổi (%)</th>
                       <th>Ngưỡng 98%</th>
                       <th>Cảnh báo</th>
